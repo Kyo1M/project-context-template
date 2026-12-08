@@ -140,7 +140,7 @@ docs/
 │   └── data-definition-guide.md  データ定義のガイド（テーブル定義・指標の定義の型の正本。分析案件だけ）
 ├── tables/         テーブル定義（1 論理テーブル 1 YAML。分析案件で初めて使うときに作る）
 ├── metrics/        指標の定義（1 指標 1 YAML。同上）
-├── deliverables/   クライアント向け説明資料（HTML 主軸）
+├── deliverables/   クライアント向け説明資料（スライドの pptx、レポート・ダッシュボードの HTML）
 ├── explorations/   AI 壁打ち成果物・複数案比較・プロトタイプ（HTML 主軸）
 └── references/     受領資料の原本・md に変換する前の資料（中身は git で追跡しない）
 tasks/
@@ -412,18 +412,19 @@ format: slide
 
 ユーザーが「`<topic>` のスライド作って」「クライアント説明資料を」と依頼した場合:
 
-1. `deck-outline` skill で構成 md を固め、`html-slide-deck` skill で `.dc.html` を生成し、`deck-critique` skill で批評する
-2. 関連コンテキストをロード: 関連議事録 / 決定事項 / wiki
-3. 出力: `docs/deliverables/yyyymmdd_<slug>.dc.html`（レポート・ダッシュボードは `yyyymmdd_<slug>-report.html` / `-dashboard.html`）
+1. 関連コンテキストをロード: 関連議事録 / 決定事項 / wiki
+2. `deck-outline` skill で構成 md を固め、`deck-critique` skill で批評してから、`deck-pptx` skill で pptx を組む。できた pptx も `deck-critique` で批評する
+3. 出力: 構成 md は `docs/explorations/`（構成 md が正本）、pptx は `docs/deliverables/`（名前は deck-pptx の既定。git で追跡するかはプロジェクトで決める）
+4. レポート・ダッシュボードを HTML で作るときは `docs/deliverables/yyyymmdd_<slug>-report.html` / `-dashboard.html` に置く
    - frontmatter（HTML コメント内）:
      ```yaml
      type: deliverable
      audience: client
-     format: slide
+     format: report    # ダッシュボードは dashboard
      derived_from: [docs/decisions/..., docs/minutes/...]
      source_prompt: <生成プロンプトの要約>
      ```
-4. HTML は基本「生成物」と捉え、diff の辛さは「再生成 + レビュー」で吸収する。
+5. HTML は基本「生成物」と捉え、diff の辛さは「再生成 + レビュー」で吸収する。
 
 ### 7. トピックハブ更新
 
@@ -532,7 +533,7 @@ format: slide
 | 分析 | `metric-definition` | 「指標の定義を整理したい」「この指標の計算方法を残したい」 | 分析案件だけ。指標の式・分子と分母・母集団・束ね方を 1 指標 1 YAML（`docs/metrics/`）と wiki「用語」表に整理する。置き場は初回実行時に承認後に追加 | `docs/guide/data-definition-guide.md` 3 章 | [Kyo1M/skills](https://github.com/Kyo1M/skills) |
 | 設計・実装 | `brainstorming` | 「設計を固めたい」「方針を考えたい」 | 対話で要件と設計を固め `docs/superpowers/specs/` に設計書（ワークフロー 5。実装が完了したら削除） | — | [obra/superpowers](https://github.com/obra/superpowers) |
 | 設計・実装 | `writing-plans` | 「実装プランを書いて」 | 設計書から実装計画を作る | — | [obra/superpowers](https://github.com/obra/superpowers) |
-| 資料作成（任意） | `deck-outline` → `html-slide-deck` → `deck-critique` | 「スライド作って」「説明資料を」「資料をレビューして」 | 構成 md → `.dc.html` → 批評（ワークフロー 6）。デザインは作者のデザインシステムなので、使う場合は自分の型に差し替える | — | [Kyo1M/skills](https://github.com/Kyo1M/skills) |
+| 資料作成（任意） | `deck-outline` → `deck-critique` → `deck-pptx` | 「スライド作って」「説明資料を」「資料をレビューして」 | 構成 md → 批評 → pptx（ワークフロー 6）。デザインは作者のデザインシステムなので、使う場合は自分の型に差し替える | — | [Kyo1M/skills](https://github.com/Kyo1M/skills) |
 
 Kyo1M/skills の skill は [skills CLI](https://github.com/vercel-labs/skills) で入れられます（入れ先のエージェントは対話で選ぶ）。superpowers は元のリポジトリの導入手順に従ってください。
 

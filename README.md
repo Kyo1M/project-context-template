@@ -84,7 +84,7 @@ docs/
 │   └── data-definition-guide.md  データ定義のガイド（テーブル定義・指標の定義の型の正本。分析案件だけ）
 ├── tables/         テーブル定義（1 論理テーブル 1 YAML。分析案件で初めて使うときに作る）
 ├── metrics/        指標の定義（1 指標 1 YAML。同上）
-├── deliverables/   クライアント説明資料（HTML 主軸）
+├── deliverables/   クライアント説明資料（スライドの pptx、レポート・ダッシュボードの HTML）
 ├── explorations/   AI 壁打ち成果物（HTML 主軸）
 └── references/     受領資料の原本・md に変換する前の資料（中身は git で追跡しない）
 tasks/
@@ -147,7 +147,7 @@ HTML はファイル先頭に同じ内容を HTML コメント (`<!-- --- ... --
 | 何かを決めた時 | Claude に「ADR 化して」と依頼 → `decisions/` にファイル生成、wiki「主な決定」表に 1 行 |
 | 過去を振り返りたい時 | Claude に「`<topic>` の経緯を振り返って」と依頼 |
 | 方針を考えたい時 | Claude に「`<topic>` を壁打ちしたい」と依頼 → `explorations/` に HTML 出力 |
-| クライアント資料を作りたい時 | Claude に「`<topic>` のスライド作って」と依頼 → `deliverables/` に HTML 出力 |
+| クライアント資料を作りたい時 | Claude に「`<topic>` のスライド作って」と依頼 → 構成 md を固めてから `deliverables/` に pptx を組む |
 
 #### Git ワークフロー
 
