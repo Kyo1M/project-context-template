@@ -1,20 +1,20 @@
 # {{PROJECT_NAME}} Context
 
-このリポジトリは {{PROJECT_NAME}} に関するプロジェクト情報（議事録・決定事項・タスク・思考メモ・恒久ナレッジ・クライアント説明資料・AI 壁打ち成果物）を一元管理する **コンテキスト・リポジトリ** です。
+このリポジトリは、{{PROJECT_NAME}} に関するプロジェクト情報（議事録・決定事項・タスク・思考メモ・恒久ナレッジ・クライアント説明資料・AI 壁打ち成果物）をまとめて置く **コンテキスト・リポジトリ** です。
 
-人間は通常の Markdown を直接書きます。LLM はこの AGENTS.md と `llms.txt`、`docs/wiki/index.md`、`docs/wiki/topics/` のトピックハブから全体を一括把握できるよう、二層構造で運用します。
+人は通常の Markdown を直接書きます。AI はこの AGENTS.md と `llms.txt`、`docs/wiki/index.md`、トピック別の索引（`docs/wiki/topics/` のトピックハブ）から関連ファイルをたどります。
 
-このファイルは契約と要点だけを持ちます。議事録・ネクストアクション表・タスク台帳・タスクファイル・決定ファイル・wiki 差分の **型の正本は `docs/guide/project-ops-guide.md`** です。`meeting-minutes` skill はそのガイドの型に従って動きます（skill が無い環境でも、AI はガイドの型に従って同じものを作ります）。タスクの一覧と状態はこのリポジトリの台帳で持ち、既定では GitHub Issue などの外部のタスク管理ツールとは連携しません（つなぐ場合は運用ガイド 7 節）。分析案件で使うテーブル定義・指標の定義の YAML の型の正本は `docs/guide/data-definition-guide.md` です。
+このファイルには運用ルールの要点だけを書きます。議事録・ネクストアクション表・タスク台帳・タスクファイル・決定ファイル・wiki 差分の **型の正本は `docs/guide/project-ops-guide.md`** です。`meeting-minutes` skill はそのガイドの型に従って動きます。タスクの一覧と状態はこのリポジトリの台帳で管理し、既定では GitHub Issue などの外部のタスク管理ツールとは連携しません（つなぐ場合は運用ガイド 7 節）。分析案件で使うテーブル定義・指標の定義の YAML の型の正本は `docs/guide/data-definition-guide.md` です。
 
 ---
 
 ## プロジェクト初期セットアップフロー
 
-> このセクションは、テンプレからリポジトリが生成された直後の **初回セットアップ専用** です。セットアップ完了後はセクションごと削除してください（手順 6 で AI が提案します）。
+> このセクションは、テンプレからリポジトリが生成された直後の **初回セットアップ専用** です。セットアップ完了後はセクションごと削除してください（手順 5 で AI が提案します）。
 
 ### AI への起動条件
 
-AI（Claude Code 等）は、以下のいずれかに該当する場合、ユーザーへ「初期セットアップを実施しましょうか？」と自発的に確認してください:
+AI（Claude Code 等）は、以下のいずれかに該当する場合、ユーザーへ「初期セットアップを実施しましょうか？」と先に尋ねてください:
 
 - `AGENTS.md` / `README.md` / `docs/wiki/index.md` / `llms.txt` / `tasks/index.md` / `docs/guide/project-ops-guide.md` / `docs/guide/data-definition-guide.md` の中に `{{PROJECT_NAME}}` `{{PROJECT_SUMMARY}}` `{{STAKEHOLDERS}}` `{{TODAY}}` 等のプレースホルダが残っている
 - ユーザーが「セットアップしたい」「初期セットアップ」「setup」「初期化」等と発話
@@ -38,7 +38,7 @@ AI（Claude Code 等）は、以下のいずれかに該当する場合、ユー
 
 **2. プレースホルダを置換する。** 対象ファイル:
 
-- `AGENTS.md`（`{{PROJECT_NAME}}` `{{PROJECT_SUMMARY}}` `{{STAKEHOLDERS}}`）
+- `AGENTS.md`（`{{PROJECT_NAME}}` `{{PROJECT_SUMMARY}}` `{{STAKEHOLDERS}}`。置換したら「プロジェクト概要」節の末尾の置換の注意書きを消す）
 - `README.md`（タイトル等で参照していれば）
 - `docs/wiki/index.md`（`{{PROJECT_NAME}}` `{{PROJECT_SUMMARY}}` `{{STAKEHOLDERS}}` `{{TODAY}}`。手順 1 の前提・進行の各行も埋める）
 - `llms.txt`（`{{PROJECT_NAME}}` `{{PROJECT_SUMMARY}}`）
@@ -75,7 +75,8 @@ tags: []
 ## 関連メモ
 ## クライアント説明資料
 ## 壁打ち / 探索
-## オープンな未解決論点
+## タスク（要件ファイル）
+## 未解決論点
 ```
 
 **4. lint を実行して frontmatter が全て正常か確認する:**
@@ -121,7 +122,7 @@ grep -r "{{" --include="*.md" --include="*.txt" --include="*.html" .
 
 {{STAKEHOLDERS}}
 
-> テンプレ採用後、`{{PROJECT_NAME}}` `{{PROJECT_SUMMARY}}` `{{STAKEHOLDERS}}` を実値に置換してください。
+> 初期セットアップで `{{PROJECT_NAME}}` `{{PROJECT_SUMMARY}}` `{{STAKEHOLDERS}}` を実際の値に置換し、この注意書きを消してください。
 
 ---
 
@@ -134,14 +135,14 @@ docs/
 ├── memo/           思考メモ・走り書き
 ├── wiki/
 │   ├── index.md    プロジェクトの「いま」（目的・前提・進行・主な決定・未解決論点・直近更新）と歩き方
-│   └── topics/     トピック横串ハブ（種別をまたいで関連ファイルを集約）
+│   └── topics/     トピック別の索引（トピックハブ。種別をまたいで関連ファイルへのリンクをまとめる）
 ├── guide/
 │   ├── project-ops-guide.md  運用ガイド（議事録・タスク台帳・決定・wiki の型の正本）
 │   └── data-definition-guide.md  データ定義のガイド（テーブル定義・指標の定義の型の正本。分析案件だけ）
 ├── tables/         テーブル定義（1 論理テーブル 1 YAML。分析案件で初めて使うときに作る）
 ├── metrics/        指標の定義（1 指標 1 YAML。同上）
 ├── deliverables/   クライアント向け説明資料（スライドの pptx、レポート・ダッシュボードの HTML）
-├── explorations/   AI 壁打ち成果物・複数案比較・プロトタイプ（HTML 主軸）
+├── explorations/   AI 壁打ち成果物・複数案比較・プロトタイプ（主に HTML）
 └── references/     受領資料の原本・md に変換する前の資料（中身は git で追跡しない）
 tasks/
 ├── index.md        タスク台帳（タスクの一覧と状態の正本）
@@ -158,13 +159,13 @@ llms.txt            LLM 向け全体索引（要約 + リンク集）
 | 何かを決めた記録 | 議事録の「決定事項」。前提・定義・対象範囲・体制を変える決定だけ `docs/decisions/` |
 | アイデア・問い・暫定的な思考 | `docs/memo/` |
 | 恒久的に参照したいナレッジ | `docs/wiki/` |
-| トピックの横串まとめ（自動 or 手動） | `docs/wiki/topics/` |
+| トピックごとの関連ファイルの索引（自動 or 手動） | `docs/wiki/topics/` |
 | クライアントに見せる資料・スライド・レポート | `docs/deliverables/` |
 | 複数案比較・インタラクティブ探索・壁打ち出力 | `docs/explorations/` |
 | 受け取った資料の原本（PDF・スライド・文書、Notion などのコピー）、md に変換する前の資料 | `docs/references/`（lint 対象外。中身は `.gitignore` で除外し、手元にだけ置く。認証情報や個人名が入った資料が履歴に残らないようにするため。追跡したい案件は `.gitignore` の該当 2 行を消す）。要点は `docs/wiki/` などに md でまとめ、出典には元の置き場（Drive・Notion の名前やリンク）を書く。手元にしかないパスなので `derived_from`・`related` には入れない |
-| 会議で出たアクション、会議外で出たタスク | `tasks/index.md`（台帳）。議事録作成時は AI が追記、会議外は人が 1 行足す |
+| 会議で出たアクション、会議外で出たタスク | `tasks/index.md`（台帳）。議事録作成時は AI が追記、会議外は人が 1 行追記する |
 | 台帳の 1 行に収まらない要件・仕様 | `tasks/yyyymmdd_<slug>.md`（AI と壁打ちして作る。ワークフロー 3） |
-| 分析で使うテーブルの定義、指標の計算方法（分析案件だけ） | `docs/tables/<slug>.yaml`・`docs/metrics/<slug>.yaml`（1 テーブル・1 指標 1 ファイル）。置き場は初めて使うときに足す。型と足すものは `docs/guide/data-definition-guide.md` |
+| 分析で使うテーブルの定義、指標の計算方法（分析案件だけ） | `docs/tables/<slug>.yaml`・`docs/metrics/<slug>.yaml`（1 テーブル・1 指標 1 ファイル）。置き場は初めて使うときに追加する。型と追加するものは `docs/guide/data-definition-guide.md` |
 | 設計書・実装計画（`brainstorming`・`writing-plans` skill の出力） | `docs/superpowers/`（superpowers の skill の既定の出力先。lint 対象外）。設計書に基づいて実装し、完了したら削除する（経緯は git 履歴と PR に残る） |
 
 ---
@@ -194,7 +195,7 @@ yyyymmdd_<kebab-case-slug>.{md,html}
 
 ## frontmatter スキーマ
 
-すべての MD ファイルは先頭に YAML frontmatter を持ちます。HTML ファイルはファイル先頭に同じ内容を HTML コメントで埋め込みます。
+すべての MD ファイルは先頭に YAML frontmatter を置きます。HTML ファイルはファイル先頭に同じ内容を HTML コメントで埋め込みます。
 
 ### 共通必須フィールド
 
@@ -220,7 +221,7 @@ related: []          # 横の関連ファイル
 ---
 type: deliverable
 title: オンボーディング機能 概要説明
-date: 2026-05-30
+date: "2026-05-30"
 status: active
 topics: [onboarding]
 tags: []
@@ -247,22 +248,21 @@ format: slide
 | `deliverable` | `audience: client/internal/...`, `format: slide/report/dashboard` | `source_prompt: path-or-inline` |
 | `exploration` | `prompt: ...`, `outcome: open/promoted/discarded` | `promoted_to: path-to-decision` |
 
-`tasks/index.md`（台帳）も `type: task` です。`docs/tables/`・`docs/metrics/` の YAML（`type: table`・`type: metric`）は frontmatter を持たない YAML そのもので、このスキーマの外です（`type` の列挙にも lint の `VALID_TYPES` にも入れない。lint の対象外。型は `docs/guide/data-definition-guide.md`）。決定事項（ADR）本文は H2 で `## Context` `## Decision` `## Consequences` `## Alternatives Considered`（型は運用ガイド 4-4。別案がメモに無ければ `## Alternatives Considered` は省く）。
+`tasks/index.md`（台帳）も `type: task` です。`docs/tables/`・`docs/metrics/` の YAML（`type: table`・`type: metric`）は frontmatter の無い YAML そのもので、このスキーマの外です（`type` の列挙にも lint の `VALID_TYPES` にも入れない。lint の対象外。型は `docs/guide/data-definition-guide.md`）。決定事項（ADR）本文は H2 で `## Context` `## Decision` `## Consequences` `## Alternatives Considered`（型は運用ガイド 4-4。別案がメモに無ければ `## Alternatives Considered` は省く）。
 
 ---
 
 ## Git 運用ルール
 
-このリポジトリでファイルを作成・編集する際、AI（Claude Code 等）は必ず本ルールに従ってください。
+AI（Claude Code 等）がこのリポジトリでファイルを作成・編集するときのルールです。
 
 ### 基本原則
 
 - **`main` で直接作業しない**。`main` は常に他ブランチからのマージ先として保つ
 - **1 作業 = 1 ブランチ**（議事録作成、決定事項記録、wiki 更新、AGENTS 修正など、まとまった単位ごと）
 - **コミットの区切りは skill 1 回の成果物**（`meeting-minutes` なら議事録・台帳・決定・`llms.txt`・wiki をまとめて 1 コミット）。同じセッションで続けてタスクファイルを作るとき、まだ push していなければ同じブランチ・同じ PR に含めてよい
-- **コミットメッセージは案を提示してユーザー確認後に commit**
-- **適宜 push**（最初の commit 時に `-u` 付き、以降は区切りで）
-- **マージ / PR は明示的に依頼があるまで実行しない**。議事録・台帳・決定・wiki の確定は PR の差分確認とマージで行う（セルフマージ可）
+- **議事録・台帳・決定・wiki の確定は PR の差分確認とマージで行う**（セルフマージ可）
+- commit・push・マージ / PR の進め方（いつユーザーに確認するか）は下の「作業フロー」に従う
 
 ### ブランチ命名規約
 
@@ -287,12 +287,12 @@ format: slide
    ```bash
    git rev-parse --abbrev-ref HEAD
    ```
-2. **`main` 上の場合** — `main` の更新を取り込んでから新ブランチへ:
+2. **`main` 上の場合**: `main` の更新を取り込んでから新ブランチへ
    ```bash
    git pull --ff-only
    git checkout -b <type>/<yyyymmdd>-<slug>
    ```
-3. **作業実施** — ファイル作成 / 編集
+3. **作業実施**: ファイルの作成・編集
 4. **lint 実行**（コンテンツファイルを変更した場合）:
    ```bash
    npm run lint --prefix scripts
@@ -300,8 +300,8 @@ format: slide
 5. **`git status` / `git diff --cached` を確認した上で、コミットメッセージ案をユーザーに提示**
    - 例: 「以下のメッセージで commit します。よろしいですか？\n\n`[minutes] Add onboarding kickoff (2026-05-17)`」
 6. **ユーザー確認後に commit**
-7. **push 提案** — 初回 commit は `git push -u origin <branch>`、以降の commit は区切りごとに `git push` を提案
-8. **作業区切りでマージ / PR の希望を確認** — 「`main` に直接マージしますか？ それとも PR を作りますか？」を尋ね、依頼があるまで実行しない
+7. **push 提案**: 初回 commit は `git push -u origin <branch>`、以降の commit は区切りごとに `git push` を提案
+8. **作業区切りでマージ / PR の希望を確認**: 「`main` に直接マージしますか？ それとも PR を作りますか？」を尋ね、依頼があるまで実行しない
 
 ### コミットメッセージ規約
 
@@ -311,8 +311,8 @@ format: slide
 
 ### 例外
 
-- **初期セットアップ**（`プロジェクト初期セットアップフロー` セクション）はテンプレ生成直後の 1 回限りなので `main` 上で実行してよい。完了後は本ルールを厳守
-- **軽微な typo / 1 行修正** で、ユーザーが「`main` で直接修正して」と明示した場合のみ `main` 直接編集可
+- **初期セットアップ**（`プロジェクト初期セットアップフロー` セクション）はテンプレ生成直後の 1 回限りなので `main` 上で実行してよい。完了後は本ルールに従う
+- **軽微な typo / 1 行修正** で、ユーザーが「`main` で直接修正して」とはっきり頼んだ場合のみ `main` 直接編集可
 
 ---
 
@@ -326,15 +326,12 @@ format: slide
 - 録音できない会議はメモだけでよい。議事録はメモから作る。
 
 **会議直後:**
-- ユーザーが「議事録化して」「メモを整えて」と依頼したら、`meeting-minutes` skill を使用する。1 回の実行で次が出る（型はすべて運用ガイド 4 節）:
-
-| 出るもの | 反映 |
-|---|---|
-| 議事録 `docs/minutes/yyyymmdd_<topic>.md`（概要・決定事項・確認事項・ネクストアクション表・議事内容・メモ。`derived_from: [元の文字起こし・メモのパス]`） | 自動。保存前に「保存前の確認」（未定の担当・期限／親の提案／台帳の状態の変更／タスクファイルの `status: done`）を 1 回だけ聞く |
-| タスク台帳 `tasks/index.md` への追記（表の全行。ID `T-<n>`、状態 `未着手`）と、会議で報告された着手・完了の反映 | 追記は自動、状態の変更は保存前の確認で承認 |
-| 決定ファイルの案（前提・定義・対象範囲・体制を変える重い決定だけ。理由付き） | 承認してから保存 |
-| `llms.txt` の追記（Recent Minutes・Decisions） | 自動 |
-| `docs/wiki/index.md` の差分案（直近更新・進行・主な決定・未解決論点・用語） | 承認してから反映 |
+- ユーザーが「議事録化して」「メモを整えて」と依頼したら、`meeting-minutes` skill を使用する。1 回の実行で、次の 5 つが出る。自動で反映するものと承認してから反映するものの区分は運用ガイド 2 節、型はすべて運用ガイド 4 節。
+  - 議事録 `docs/minutes/yyyymmdd_<topic>.md`（保存前に「保存前の確認」を 1 回だけ聞く。4-6）
+  - タスク台帳 `tasks/index.md` への追記と、会議で報告された着手・完了の反映
+  - 決定ファイルの案（前提・定義・対象範囲・体制を変える重い決定だけ。理由付き）
+  - `llms.txt` の追記（Recent Minutes・Decisions）
+  - `docs/wiki/index.md` の差分案（直近更新・進行・主な決定・未解決論点・用語）
 
 **派生の判断:**
 - タスクは台帳の行として残す（1 件 1 ファイルにしない）。分量のある要件・仕様が要るときだけ `tasks/yyyymmdd_<slug>.md` を作る（ワークフロー 3）。
@@ -348,16 +345,16 @@ format: slide
 2. ファイル `docs/decisions/yyyymmdd_<slug>.md` を作成（型は運用ガイド 4-4。本文は `## Context` `## Decision` `## Consequences` `## Alternatives Considered`、`derived_from` に元議事録）
 3. `docs/wiki/index.md`「主な決定」表に 1 行（日付・決定・効く先・出典）を差分案として出し、承認後に追記
 4. `llms.txt` の「Decisions」に 1 行追記
-5. 関連トピックハブ（`docs/wiki/topics/<slug>.md`）に追記する（後述「トピックハブ更新」）
+5. 関連するトピックハブ（`docs/wiki/topics/<slug>.md`）に追記する（後述「トピックハブ更新」）
 
 ### 3. タスク管理（台帳・タスクファイル）
 
-タスクの一覧と状態は `tasks/index.md`（台帳）が持ち、議事録のネクストアクション表は会議当日の記録として以後書き換えない。型は運用ガイド 3 節・4-3・4-7。wiki「進行」表の「タスクのツール」行が `なし（台帳のみ）` 以外の案件（GitHub Issue・Linear などで管理する案件）は、状態の正本が外部ツールになる。読み替えは運用ガイド 7 節。
+タスクの一覧と状態は `tasks/index.md`（台帳）で管理し、議事録のネクストアクション表は会議当日の記録として以後書き換えない。型は運用ガイド 3 節・4-3・4-7。wiki「進行」表の「タスクのツール」行が `なし（台帳のみ）` 以外の案件（GitHub Issue・Linear などで管理する案件）は、状態の正本が外部ツールになる。読み替えは運用ガイド 7 節。
 
 | 場面 | やること |
 |---|---|
 | 会議で出たアクション | `meeting-minutes` skill が台帳に追記する（上記 1） |
-| 会議外（チャット・壁打ち）で出たタスク | 人が台帳の進行中節に 1 行足す（ID は通し番号の次、出典 `チャット`／`壁打ち`＋日付） |
+| 会議外（チャット・壁打ち）で出たタスク | 人が台帳の進行中節に 1 行追記する（ID は通し番号の次、出典 `チャット`／`壁打ち`＋日付） |
 | 着手・完了・見送り | 担当者が台帳の状態を直す（着手で `進行中`、完了は完了日を書いて完了節へ、見送りはタスク名の末尾に「（見送り）」を付けて完了節へ）。会議で報告されたものは議事録作成時にも AI が提案する |
 | 「タスクを整理したい」「T-n を詳細化したい」「子タスクに分けたい」 | 下の手順で `tasks/yyyymmdd_<slug>.md` を作る |
 | 「いま開いているタスクは？」 | 台帳の進行中節を読む |
@@ -366,8 +363,8 @@ format: slide
 
 1. 台帳の該当行・出典の議事録（そのテーマの「議事内容」）・`docs/wiki/index.md` の進行表を読む。同じテーマのタスクファイルが既にあれば、新規に作らず更新として進める。
 2. 運用ガイド 4-7 の節（目的・背景・やること・完了条件・判断の観点・制約・未確定事項）を 1 問ずつ聞いて固める。根拠を添えた提案はしてよいが、未合意の「やること」「完了条件」を確定させない。議事録・会話に無い担当・期限・事実を作らない。
-3. ファイルの全文を見せて承認を取ってから保存し、台帳の該当行の「詳細」列にリンクを足す（行が無ければ進行中節に 1 行足す）。
-4. 「やること」を子タスクとして台帳に載せるかを聞き、載せる項目は子の行（親はこのファイルを指す行）を足して、項目の末尾に `（T-n）` を付ける。
+3. ファイルの全文を見せて承認を取ってから保存し、台帳の該当行の「詳細」列にリンクを追加する（行が無ければ進行中節に 1 行追記する）。
+4. 「やること」を子タスクとして台帳に載せるかを聞き、載せる項目は子の行（親はこのファイルを指す行）を追加して、項目の末尾に `（T-n）` を付ける。
 
 ### 4. 振り返り（retrospect-topic 相当）
 
@@ -391,14 +388,14 @@ format: slide
    - ...
    ```
 4. 出力先（オプション）: `docs/explorations/yyyymmdd_<topic>-retrospective.html` として HTML 保存。会話内表示のみでも可。
-5. 「未解決論点 X について壁打ちしますか？」と橋渡しする。
+5. 「未解決論点 X について壁打ちしますか？」と続けて尋ねる。
 
 ### 5. AI 壁打ち（brainstorming / grill-me）
 
 ユーザーが「`<topic>` について壁打ちしたい」「方針を考えたい」と依頼した場合:
 
 1. 前提を疑う深掘りなら `grill-me` skill、設計まで進めるなら `brainstorming` skill を起動
-2. 関連コンテキストをロード: `docs/wiki/index.md` + `docs/wiki/topics/<slug>.md` + 直近の関連議事録 / メモ
+2. 関連ファイルを読む: `docs/wiki/index.md` + `docs/wiki/topics/<slug>.md` + 直近の関連議事録 / メモ
 3. 探索結果は `docs/explorations/yyyymmdd_<slug>-brainstorm.{md,html}` に保存
    - frontmatter:
      ```yaml
@@ -406,13 +403,13 @@ format: slide
      prompt: <ユーザーの依頼概要>
      outcome: open    # 後で promoted / discarded に更新
      ```
-4. 方針が定まったら「2. 決定事項記録」に進み、`exploration` の frontmatter を `outcome: promoted` + `promoted_to: docs/decisions/...` に更新する。壁打ちで出たタスクは台帳に 1 行足す（出典 `壁打ち`＋日付）。
+4. 方針が定まったら「2. 決定事項記録」に進み、`exploration` の frontmatter を `outcome: promoted` + `promoted_to: docs/decisions/...` に更新する。壁打ちで出たタスクは台帳に 1 行追記する（出典 `壁打ち`＋日付）。
 
 ### 6. クライアント説明資料作成
 
 ユーザーが「`<topic>` のスライド作って」「クライアント説明資料を」と依頼した場合:
 
-1. 関連コンテキストをロード: 関連議事録 / 決定事項 / wiki
+1. 関連ファイルを読む: 関連議事録 / 決定事項 / wiki
 2. `deck-outline` skill で構成 md を固め、`deck-critique` skill で批評してから、`deck-pptx` skill で pptx を組む。できた pptx も `deck-critique` で批評する
 3. 出力: 構成 md は `docs/explorations/`（構成 md が正本）、pptx は `docs/deliverables/`（名前は deck-pptx の既定。git で追跡するかはプロジェクトで決める）
 4. レポート・ダッシュボードを HTML で作るときは `docs/deliverables/yyyymmdd_<slug>-report.html` / `-dashboard.html` に置く
@@ -424,15 +421,15 @@ format: slide
      derived_from: [docs/decisions/..., docs/minutes/...]
      source_prompt: <生成プロンプトの要約>
      ```
-5. HTML は基本「生成物」と捉え、diff の辛さは「再生成 + レビュー」で吸収する。
+5. HTML は手で直さず、元の md を直して作り直し、見た目をレビューする。
 
 ### 7. トピックハブ更新
 
-`docs/wiki/topics/<slug>.md` は、ある topic に関わる種別をまたいだ関連ファイルを横串で集約するハブ。
+`docs/wiki/topics/<slug>.md` は、1 つのトピックに関わる議事録・決定・メモ・資料・タスクへのリンクを、種別をまたいでまとめたトピック別の索引（トピックハブ）。
 
 ユーザーが「トピックハブを更新して」と依頼した場合、または新規ファイル commit 時に LLM が必要と判断した場合:
 
-1. リポジトリ全体を走査し、frontmatter の `topics:` に `<slug>` を含むファイルを集める
+1. リポジトリ内の全ファイルから、frontmatter の `topics:` に `<slug>` を含むものを探す
 2. `docs/wiki/topics/<slug>.md` を以下の構造で（再）生成:
    ```markdown
    ---
@@ -468,7 +465,7 @@ format: slide
    ## タスク（要件ファイル）
    - ...
 
-   ## オープンな未解決論点
+   ## 未解決論点
    - ...
    ```
 3. `status: superseded` / `done` / `cancelled` のものは末尾の「過去」セクションへ移動する。
@@ -477,51 +474,52 @@ format: slide
 
 `llms.txt` はリポジトリ全体の LLM 向け索引（[llmstxt.org](https://llmstxt.org/) 規約）。議事録作成時は `meeting-minutes` skill が追記する。ユーザーが「llms.txt を更新して」と依頼した場合:
 
-1. リポジトリ内の全コンテンツファイルを走査
-2. 種別ごとにファイルパス + 1〜2行サマリー（title + 要点）を集約
+1. リポジトリ内の全コンテンツファイルを探す
+2. 種別ごとにファイルパス + 1〜2行サマリー（title + 要点）をまとめる
 3. `llms.txt` を以下の構造で生成:
    ```
    # <PROJECT_NAME> Context
 
    <PROJECT_SUMMARY>
 
-   ## 運用契約
-   - [AGENTS.md] ... / [docs/guide/project-ops-guide.md] ...
+   ## 運用ルール
+   - [AGENTS.md](./AGENTS.md): ...
+   - [docs/guide/project-ops-guide.md](./docs/guide/project-ops-guide.md): ...
 
    ## Wiki
-   - [docs/wiki/index.md] <title> — <summary>
+   - [docs/wiki/index.md](./docs/wiki/index.md): <summary>
 
    ## Data（docs/tables/ があるときだけ）
-   - [docs/tables/<slug>.yaml] <title> — <粒度>
+   - [docs/tables/<slug>.yaml](./docs/tables/<slug>.yaml): <title>（<粒度>）
 
    ## Metrics（docs/metrics/ があるときだけ）
-   - [docs/metrics/<slug>.yaml] <title> — <1 行の式>
+   - [docs/metrics/<slug>.yaml](./docs/metrics/<slug>.yaml): <title>（<1 行の式>）
 
    ## Topics
-   - [docs/wiki/topics/xxx.md] <title> — <summary>
+   - [docs/wiki/topics/xxx.md](./docs/wiki/topics/xxx.md): <title>（<summary>）
 
    ## Decisions（全件）
-   - [docs/decisions/yyyymmdd_xxx.md] <title> — <summary>
+   - [docs/decisions/yyyymmdd_xxx.md](./docs/decisions/yyyymmdd_xxx.md): <決定の要旨>
 
    ## Recent Minutes（直近 5 件程度）
-   - [docs/minutes/yyyymmdd_xxx.md] <title> — <summary>
+   - [docs/minutes/yyyymmdd_xxx.md](./docs/minutes/yyyymmdd_xxx.md): <会議名と要点>
 
    ## Deliverables
    - ...
 
    ## Open Tasks
-   - [tasks/index.md] タスク台帳（個別列挙しない）
+   - [tasks/index.md](./tasks/index.md): タスク台帳（個別列挙しない）
    ```
 
 ### 9. テーブル定義・指標の定義（分析案件だけ）
 
-ユーザーが「テーブル定義を整理したい」「定義書を取り込んで」「指標の定義を整理したい」「この指標の計算方法を残したい」と依頼した場合は、`table-definition`・`metric-definition` skill を使う。skill が無いときは `docs/guide/data-definition-guide.md` を読み、2 章（テーブル）・3 章（指標）の「作る流れ」に従う。置き場が無ければ、同じガイドの 4 章のものを承認後に足す。
+ユーザーが「テーブル定義を整理したい」「定義書を取り込んで」「指標の定義を整理したい」「この指標の計算方法を残したい」と依頼した場合は、`table-definition`・`metric-definition` skill を使う。skill が無いときは `docs/guide/data-definition-guide.md` を読み、2 章（テーブル）・3 章（指標）の「作る流れ」に従う。置き場が無ければ、同じガイドの 4 章のものを承認後に追加する。
 
 ---
 
 ## 推奨 skill 一覧
 
-このリポジトリの運用で使うと便利な skill とトリガーです。skill はいずれも規約駆動で、この AGENTS.md と「型の正本」列のガイドから置き場と型を読んで動きます。
+このリポジトリの運用で使うと便利な skill とトリガーです。どの skill も、この AGENTS.md と「型の正本」列のガイドから置き場と型を読んで動きます。
 
 **skill が無くても運用できます。** AI はこの AGENTS.md の推奨ワークフローと「型の正本」列のガイドに従って、議事録・台帳の追記・決定ファイル・wiki 差分・テーブル定義と指標の定義の YAML を同じ形で作ります。skill を入れると、手順（保存前の確認、承認してから反映するものの区別など）がぶれにくくなります。
 
@@ -546,18 +544,18 @@ npx skills add Kyo1M/skills --skill meeting-minutes    # 1 つ選んで入れる
 
 このリポジトリだけで使う skill は、Claude Code なら `.claude/skills/<name>/`、Codex なら `.agents/skills/<name>/` に置きます（両方で使うなら実体を片方に置き、もう片方は symlink にする）。
 
-`record-decision` / `retrospect-topic` / トピックハブ更新 / `llms.txt` 更新はこの AGENTS.md の prose 指示で運用します。差分が育ってきた段階で skill 化を検討します。
+`record-decision` / `retrospect-topic` / トピックハブ更新 / `llms.txt` 更新はこの AGENTS.md の手順で運用します。手順が固まった段階で skill に切り出すことを検討します。
 
 ---
 
 ## 正本と転写先の同期ルール
 
-同じ内容を意図して複数箇所に持つものは、正本を先に直してから転写先に写します。
+同じ内容を意図して複数箇所に置くものは、正本を先に直してから転写先に写します。
 
 | 正本 | 転写先 | 同期するとき |
 |------|--------|--------------|
-| `docs/guide/project-ops-guide.md` 3・4・7 節（タスクの持ち方・議事録の構成・ネクストアクション表・台帳・決定の判定・wiki 差分の範囲・保存前の確認・タスクファイルの型） | 本ファイル「推奨ワークフロー」1〜3 の要約／`tasks/index.md` の凡例／`llms.txt`・`README.md` の説明 | 列・ID・状態の値・番号の規則・判定基準を変えたとき |
-| `docs/guide/data-definition-guide.md`（テーブル定義・指標の定義の型・wiki と `llms.txt` の行・初めて使うときに足すもの） | 本ファイル「ディレクトリの選び方」・命名規約・frontmatter スキーマの要約（テンプレート本体を直すときだけ、[Kyo1M/skills](https://github.com/Kyo1M/skills) の `table-definition/references/table-schema.md`・`metric-definition/references/metric-schema.md` にも写す） | 項目・値の選択肢・書かないもの・一覧の列を変えたとき |
+| `docs/guide/project-ops-guide.md` 3・4・7 節（タスクの管理方法・議事録の構成・ネクストアクション表・台帳・決定の判定・wiki 差分の範囲・保存前の確認・タスクファイルの型） | 本ファイル「推奨ワークフロー」1〜3 の要約／`tasks/index.md` の凡例／`llms.txt`・`README.md` の説明 | 列・ID・状態の値・番号の規則・判定基準を変えたとき |
+| `docs/guide/data-definition-guide.md`（テーブル定義・指標の定義の型・wiki と `llms.txt` の行・初めて使うときに追加するもの） | 本ファイル「ディレクトリの選び方」・命名規約・frontmatter スキーマの要約（テンプレート本体を直すときだけ、[Kyo1M/skills](https://github.com/Kyo1M/skills) の `table-definition/references/table-schema.md`・`metric-definition/references/metric-schema.md` にも写す） | 項目・値の選択肢・書かないもの・一覧の列を変えたとき |
 | 本ファイル「frontmatter スキーマ」 | `scripts/lint-frontmatter.ts` の `VALID_TYPES`・`VALID_STATUSES`・`REQUIRED_FIELDS` | type・status・必須フィールドを変えたとき |
 | 本ファイル「ディレクトリ構造」 | `README.md` の早見表／`docs/wiki/index.md`「歩き方」 | ディレクトリを増減したとき |
 
@@ -579,6 +577,6 @@ npx skills add Kyo1M/skills --skill meeting-minutes    # 1 つ選んで入れる
 
 ## 参考
 
-- [Karpathy LLM-wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — LLM 用知識ベース思想の起点
-- [llms.txt 規約](https://llmstxt.org/) — LLM 用全体索引のフォーマット
-- [AGENTS.md 規約](https://agents.md/) — AI エージェント向け運用契約の標準
+- [Karpathy LLM-wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): LLM 用知識ベースの考え方の起点
+- [llms.txt 規約](https://llmstxt.org/): LLM 用全体索引のフォーマット
+- [AGENTS.md 規約](https://agents.md/): AI エージェント向けの運用ルールの標準
