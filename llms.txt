@@ -3,13 +3,13 @@
 > {{PROJECT_SUMMARY}}
 
 このファイルは [llms.txt 規約](https://llmstxt.org/) に基づく LLM 向け全体索引です。
-「Recent Minutes」は直近 5 件程度、「Decisions」は全件（間引かない）、「Open Tasks」はタスク台帳へのリンク 1 行だけを置きます。議事録作成時に `meeting-minutes` skill が追記し、ファイルを手で足したときも同じ規則で追記します。
+「Recent Minutes」は直近 5 件程度、「Decisions」は全件（間引かない）、「Open Tasks」はタスク台帳へのリンク 1 行だけを置きます。議事録作成時に `meeting-minutes` skill が追記し、ファイルを手で追加したときも同じ規則で追記します。
 
-## 運用契約
+## 運用ルール
 
-- [AGENTS.md](./AGENTS.md): このリポジトリの LLM 運用契約。ディレクトリ構造、命名規約、frontmatter スキーマ、Git 運用、推奨ワークフローを定義
-- [docs/guide/project-ops-guide.md](./docs/guide/project-ops-guide.md): 運用ガイド。議事録・ネクストアクション表・タスク台帳・タスクファイル・決定ファイル・wiki 差分の型の正本と、タスクの持ち方
-- [docs/guide/data-definition-guide.md](./docs/guide/data-definition-guide.md): データ定義のガイド。分析案件で使うテーブル定義（`docs/tables/`）と指標の定義（`docs/metrics/`）の YAML の型の正本と、作る流れ・初めて使うときに足すもの
+- [AGENTS.md](./AGENTS.md): このリポジトリの AI 向けの運用ルール。ディレクトリ構造、命名規約、frontmatter スキーマ、Git 運用、推奨ワークフローを定義
+- [docs/guide/project-ops-guide.md](./docs/guide/project-ops-guide.md): 運用ガイド。議事録・ネクストアクション表・タスク台帳・タスクファイル・決定ファイル・wiki 差分の型の正本と、タスクの管理方法
+- [docs/guide/data-definition-guide.md](./docs/guide/data-definition-guide.md): データ定義のガイド。分析案件で使うテーブル定義（`docs/tables/`）と指標の定義（`docs/metrics/`）の YAML の型の正本と、作る流れ・初めて使うときに追加するもの
 - [README.md](./README.md): 人間向けの利用ガイド
 
 ## Wiki
