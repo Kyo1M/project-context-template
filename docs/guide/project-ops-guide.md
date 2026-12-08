@@ -101,7 +101,8 @@ topics: []
 tags: []
 attendees: []
 meeting_type: kickoff | review | sync | ...
-derived_from: [docs/minutes/_drafts/yyyymmdd_<slug>-transcript.txt, docs/minutes/_drafts/yyyymmdd_<slug>-memo.md]
+transcript: docs/minutes/_drafts/yyyymmdd_<slug>-transcript.txt   # 文字起こしがあれば
+derived_from: []
 related: []
 ---
 
@@ -127,6 +128,7 @@ related: []
 ## メモ
 ```
 
+- 元にした文字起こしのパスは `transcript:` に書きます。`_drafts/` は手元にだけあり、要らなくなったら人が消すため、リポジトリにあるファイルを指す `derived_from` には入れません。議事メモは議事録に取り込むので、パスを書きません。
 - 「概要」は 3〜5 行で、会議の位置づけと要点だけを書きます。
 - 「議事内容」はテーマ別に小見出しを立て、そのテーマで出た意見・やり取り・検討したが決めなかったこと・残った論点を残します。決定事項・ネクストアクションに集約して途中の議論を削らないでください。テーマは会議の議題単位（メモの見出しがあればそれに従う）。
 - 「メモ」は分類しにくい補足だけに使います。

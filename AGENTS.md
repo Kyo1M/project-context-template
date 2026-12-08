@@ -239,7 +239,7 @@ format: slide
 
 | type | 必須追加 | 任意追加 |
 |------|----------|----------|
-| `minutes` | `attendees: []`, `meeting_type: kickoff/review/sync/...` | `recording: path`, `transcript: path` |
+| `minutes` | `attendees: []`, `meeting_type: kickoff/review/sync/...` | `recording: path`, `transcript: path`（手元の `docs/minutes/_drafts/` の文字起こし。git で追跡しないので `derived_from` には入れない） |
 | `decision` | — | `drivers: []`, `alternatives_considered: []`, `supersedes: []` |
 | `task` | — | `assignee:`, `due:`, `priority: high/mid/low`, `parent_topic:`（担当・期限・状態の正本は `tasks/index.md`。ファイル側には書かなくてよい） |
 | `memo` | — | `mood: explore/reflect/...` |
