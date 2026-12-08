@@ -254,10 +254,10 @@ format: slide
 
 ## データの扱い
 
-- 生データ・個人情報・認証情報（パスワード・API キーなど）はコミットしない。議事録・メモ・wiki にも転記しない（メモに混ざっていたら転記せずその旨を伝える）。
+- 生データ・個人情報・ID（顧客番号など）・認証情報（パスワード・API キーなど）はコミットしない。議事録・`docs/memo/`・wiki にも転記しない（議事メモに混ざっていたら転記せずその旨を伝える）。参加者・担当者の名前は書いてよい。
 - 受け取った資料の原本は `docs/references/` に置く（中身は git で追跡しない）。
-- テーブル定義・指標の定義の YAML には、値のサンプル・件数などの数値を書かない（`docs/guide/data-definition-guide.md`）。
-- 実数値をどこまでリポジトリに置くかは、案件ごとに「プロジェクト固有の指示」に書く。
+- テーブル定義・指標の定義の YAML には、値・ID・件数を書かない（閾値と区分の切れ目は書いてよい。`docs/guide/data-definition-guide.md`）。
+- 実数値は、「プロジェクト固有の指示」に定めが無ければ議事録・wiki に転記しない。置く範囲は案件ごとにそこへ書く。
 - コミット・共有の前に、生データや外に出せない数値が混ざっていないか確認する。
 
 ---
@@ -328,8 +328,8 @@ AI（Claude Code 等）がこのリポジトリでファイルを作成・編集
 
 ## AI との作業の進め方
 
-- 依頼に関係するファイルだけを、索引（`llms.txt`・`docs/wiki/index.md`・トピックハブ）からたどって読む。一覧を見る目的でフォルダを順に開かない。AI はファイルを 1 つ開くたびに、それまでの会話をすべて読み直すため。
-- 作業の区切り（コミット・PR まで済んだとき、作業の種類が変わるとき、会話が長くなったとき）では、引き継ぎ文（目的・読むファイルのパス・決まったこと・決まっていないこと・最初にやること）を添えて、新しい会話に切り替えるよう案内する。
+- 依頼に関係するファイルだけを、索引（`llms.txt`・`docs/wiki/index.md`・トピックハブ）からたどって読む。一覧を見る目的でフォルダを順に開かない（トピックハブ・`llms.txt` の作り直しのように全体を読む依頼は除く）。AI はファイルを 1 つ開くたびに、それまでの会話をすべて読み直すため。
+- 作業の区切り（コミット・PR まで済んだとき、作業の種類が変わるとき、会話が長くなったとき、同じ箇所の直しがまとまらないとき）では、引き継ぎ文（目的・読むファイルのパス・決まったこと・決まっていないこと・最初にやること。ファイルの中身は貼らずパスで書く）を添えて、新しい会話に切り替えるよう案内する。続けたいと言われたら、同じ理由では案内を繰り返さない。
 - 資料・成果物の批評やレビューは、作った会話とは別の会話で行う（作った側の読み違いや判断を持ち込まないため）。
 
 ---
@@ -428,7 +428,7 @@ AI（Claude Code 等）がこのリポジトリでファイルを作成・編集
 ユーザーが「`<topic>` のスライド作って」「クライアント説明資料を」と依頼した場合:
 
 1. 関連ファイルを読む: 関連議事録 / 決定事項 / wiki
-2. `deck-outline` skill で構成 md を固め、`deck-critique` skill で批評してから、`deck-pptx` skill で pptx を組む。できた pptx も `deck-critique` で批評する
+2. `deck-outline` skill で構成 md を固め、`deck-critique` skill で批評してから、`deck-pptx` skill で pptx を組む。できた pptx も `deck-critique` で批評する（批評は作った会話とは別の会話で行う）
 3. 出力: 構成 md は `docs/explorations/`（構成 md が正本）、pptx は `docs/deliverables/`（名前は deck-pptx の既定。git で追跡するかはプロジェクトで決める）
 4. レポート・ダッシュボードを HTML で作るときは `docs/deliverables/yyyymmdd_<slug>-report.html` / `-dashboard.html` に置く
    - frontmatter（HTML コメント内）:
@@ -573,7 +573,7 @@ npx skills add Kyo1M/skills --skill meeting-minutes    # 1 つ選んで入れる
 | 正本 | 転写先 | 同期するとき |
 |------|--------|--------------|
 | `docs/guide/project-ops-guide.md` 3・4・7 節（タスクの管理方法・議事録の構成・ネクストアクション表・台帳・決定の判定・wiki 差分の範囲・保存前の確認・タスクファイルの型） | 本ファイル「推奨ワークフロー」1〜3 の要約／`tasks/index.md` の凡例／`llms.txt`・`README.md` の説明 | 列・ID・状態の値・番号の規則・判定基準を変えたとき |
-| `docs/guide/data-definition-guide.md`（テーブル定義・指標の定義の型・wiki と `llms.txt` の行・初めて使うときに追加するもの） | 本ファイル「ディレクトリの選び方」・命名規約・frontmatter スキーマの要約（テンプレート本体を直すときだけ、[Kyo1M/skills](https://github.com/Kyo1M/skills) の `table-definition/references/table-schema.md`・`metric-definition/references/metric-schema.md` にも写す） | 項目・値の選択肢・書かないもの・一覧の列を変えたとき |
+| `docs/guide/data-definition-guide.md`（テーブル定義・指標の定義の型・wiki と `llms.txt` の行・初めて使うときに追加するもの） | 本ファイル「ディレクトリの選び方」・命名規約・frontmatter スキーマ・「データの扱い」の要約（テンプレート本体を直すときだけ、[Kyo1M/skills](https://github.com/Kyo1M/skills) の `table-definition/references/table-schema.md`・`metric-definition/references/metric-schema.md` にも写す） | 項目・値の選択肢・書かないもの・一覧の列を変えたとき |
 | 本ファイル「frontmatter スキーマ」 | `scripts/lint-frontmatter.ts` の `VALID_TYPES`・`VALID_STATUSES`・`REQUIRED_FIELDS` | type・status・必須フィールドを変えたとき |
 | 本ファイル「ディレクトリ構造」 | `README.md` の早見表／`docs/wiki/index.md`「歩き方」 | ディレクトリを増減したとき |
 
