@@ -10,3 +10,7 @@ node_modules/
 # 受領資料の原本は手元にだけ置く（認証情報・個人名が入ることがある）
 docs/references/*
 !docs/references/.gitkeep
+
+# 会議の文字起こし・議事メモは手元にだけ置く（個人情報や外に出せない話が入りやすい）
+docs/minutes/_drafts/*
+!docs/minutes/_drafts/.gitkeep

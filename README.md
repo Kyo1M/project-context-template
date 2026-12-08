@@ -64,6 +64,7 @@ grep -r "{{" --include="*.md" --include="*.txt" --include="*.html" .
 ### 3. リポジトリ Settings（任意）
 
 - Branch protection を main に設定し、`lint` Actions が通ることをマージの条件にする
+- Settings → General の「Pull Requests」にある「Automatically delete head branches」を有効にし、マージしたブランチを GitHub から自動で消す（テンプレートから作ったリポジトリには引き継がれない）
 - このテンプレ自体を再びテンプレ化したい場合のみ Settings → Template repository を有効化
 
 ### 4. 運用開始
