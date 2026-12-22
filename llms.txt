@@ -18,7 +18,7 @@
 
 ## Topics
 
-<!-- ここに wiki/topics/<slug>.md を追加していく -->
+<!-- 形式: - [docs/wiki/topics/<slug>.md](./docs/wiki/topics/<slug>.md): <title>（<summary>） -->
 
 ## Decisions
 
@@ -30,7 +30,7 @@
 
 ## Deliverables
 
-<!-- ここに deliverables/yyyymmdd_*.html を追加していく -->
+<!-- スライドの pptx と、レポート・ダッシュボードの HTML。形式: - [docs/deliverables/<ファイル名>](./docs/deliverables/<ファイル名>): <title> -->
 
 ## Open Tasks
 
