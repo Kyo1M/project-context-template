@@ -99,7 +99,7 @@ AGENTS.md           AI 向けの運用ルール（要点とガイドへの参照
 CLAUDE.md           AGENTS.md を参照する短いリダイレクト
 ```
 
-詳細と「どこに何を書くか」のフローチャートは `AGENTS.md` 参照。
+詳細と「どこに何を書くか」の表（ディレクトリの選び方）は `AGENTS.md` 参照。
 
 ---
 
@@ -111,7 +111,7 @@ yyyymmdd_<kebab-case-slug>.{md,html}
 
 - `20260517_onboarding-kickoff.md`
 - `20260530_pricing-model-decision.md`
-- `20260601_onboarding-overview.html`
+- `20260601_onboarding-report.html`
 
 日本語タイトルは frontmatter `title:` に記載する（ファイル名は ASCII のみ）。
 
@@ -143,14 +143,14 @@ HTML はファイル先頭に同じ内容を HTML コメント (`<!-- --- ... --
 | 状況 | やること |
 |------|----------|
 | 会議中 | 会議を録音し、要点・決定・気になった点を `docs/minutes/_drafts/yyyymmdd_<topic>-memo.md` にメモ |
-| 会議後 | 録音の文字起こしを `docs/minutes/_drafts/yyyymmdd_<topic>-transcript.txt` として置き、Claude に「議事録化して」と依頼（`meeting-minutes` skill）→ `minutes/` に議事録、`tasks/index.md` に追記（会議で報告された着手・完了も反映）、重い決定だけ `decisions/` の案、`llms.txt`・wiki の差分案 |
+| 会議後 | 録音の文字起こしを `docs/minutes/_drafts/yyyymmdd_<topic>-transcript.txt` として置き、Claude に「議事録化して」と依頼（`meeting-minutes` skill）→ `minutes/` に議事録、`tasks/index.md` に追記（会議で報告された着手・完了も反映）、重い決定だけ `decisions/` の案、`llms.txt` への追記、wiki の差分案 |
 | タスクを整理・分解したい時 | Claude に「T-n を整理したい」と依頼 → 壁打ちで `tasks/yyyymmdd_<slug>.md` に要件・やること・完了条件、台帳の「詳細」列にリンク |
 | タスクに着手した・終えた時 | `tasks/index.md` の状態を直す（完了は完了日を書いて完了節へ） |
 | 会議外でタスクが出た時 | `tasks/index.md` の進行中節に 1 行追記する（出典 `チャット`／`壁打ち`＋日付） |
 | 分析で使うテーブル・指標の定義を残したい時 | Claude に「テーブル定義を整理したい」「指標の定義を整理したい」と依頼（`table-definition`・`metric-definition` skill）→ `docs/tables/`・`docs/metrics/` に 1 テーブル・1 指標 1 YAML、wiki の「データ」表・「用語」表に 1 行。型は `docs/guide/data-definition-guide.md` |
-| 何かを決めた時 | Claude に「ADR 化して」と依頼 → `decisions/` にファイル生成、wiki「主な決定」表に 1 行 |
+| 前提・定義・対象範囲・体制を変える決定をした時 | Claude に「ADR 化して」と依頼 → `decisions/` にファイル生成、wiki「主な決定」表に 1 行 |
 | 過去を振り返りたい時 | Claude に「`<topic>` の経緯を振り返って」と依頼 |
-| 方針を考えたい時 | Claude に「`<topic>` を壁打ちしたい」と依頼 → `explorations/` に HTML 出力 |
+| 方針を考えたい時 | Claude に「`<topic>` を壁打ちしたい」と依頼 → `explorations/` に md か HTML で保存 |
 | クライアント資料を作りたい時 | Claude に「`<topic>` のスライド作って」と依頼 → 構成 md を固めてから `deliverables/` に pptx を組む |
 
 #### Git ワークフロー
@@ -162,9 +162,9 @@ HTML はファイル先頭に同じ内容を HTML コメント (`<!-- --- ... --
 ## 自動化（CI）
 
 - **frontmatter lint**: `scripts/lint-frontmatter.ts` が必須フィールド・type 列挙値・ファイル名規約を検証
-- **dead link 検出**: `lychee-action` が MD/HTML 内のリンク切れを検出
+- **dead link 検出**: `lychee-action` が MD/HTML 内のリンク切れを検出（リポジトリ内のリンクだけ。外部の URL は対象外）
 
-PR でいずれかが落ちた場合は frontmatter を修正してから再 push。
+PR で frontmatter lint が落ちた場合は frontmatter かファイル名を、dead link 検出が落ちた場合はリンク先のパスを修正してから再 push。
 
 ---
 

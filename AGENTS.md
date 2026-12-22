@@ -182,14 +182,14 @@ yyyymmdd_<kebab-case-slug>.{md,html}
 - セパレータ: `_`（日付とスラグの境界）
 - スラグ: ASCII 英小文字 + 数字 + `-`（kebab-case）
 - 日本語タイトルは frontmatter `title:` に記載する（ファイル名には入れない）
-- 例外: `docs/wiki/index.md`・`docs/wiki/topics/<slug>.md`・`docs/guide/*.md`・`tasks/index.md` は日付プレフィックス無し（長期的な集約ページのため）。`docs/tables/<slug>.yaml`・`docs/metrics/<slug>.yaml` も日付無し（`slug` は YAML の `name` と同じ）
+- 例外: `docs/wiki/index.md`・`docs/wiki/topics/<slug>.md`・`docs/guide/*.md`・`tasks/index.md`・`tasks/archive/<年>.md` は日付プレフィックス無し（長期的な集約ページのため）。`docs/tables/<slug>.yaml`・`docs/metrics/<slug>.yaml` も日付無し（`slug` は YAML の `name` と同じ）
 - `docs/references/` は規約の対象外。受け取った日を頭に付け（`yyyymmdd_<元のファイル名>`）、元のファイル名は変えなくてよい。frontmatter も不要
 
 例:
 - `docs/minutes/20260517_onboarding-kickoff.md`
 - `docs/decisions/20260520_tech-stack-nextjs.md`
 - `tasks/20260528_onboarding-curriculum.md`
-- `docs/deliverables/20260530_onboarding-overview.html`
+- `docs/deliverables/20260530_onboarding-report.html`
 
 ---
 
@@ -228,7 +228,7 @@ tags: []
 derived_from: [docs/minutes/20260517_onboarding-kickoff.md]
 related: []
 audience: client
-format: slide
+format: report
 ---
 -->
 <!DOCTYPE html>

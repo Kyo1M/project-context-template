@@ -40,7 +40,7 @@ const EXEMPT_FILES = new Set([
 ]);
 
 // ファイル名規則（yyyymmdd_<slug>）を適用しないディレクトリ。frontmatter は検証する
-const FILENAME_EXEMPT_DIRS = ["docs/guide/"];
+const FILENAME_EXEMPT_DIRS = ["docs/guide/", "docs/wiki/topics/", "tasks/archive/"];
 
 type Issue = { file: string; message: string };
 
