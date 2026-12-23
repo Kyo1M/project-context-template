@@ -79,8 +79,10 @@ summary: プロジェクトの「いま」（目的・前提・進行・主な�
 | クライアント向け資料 | `docs/deliverables/` |
 | AI 壁打ちの過去ログ | `docs/explorations/` |
 | 受け取った資料の原本（手元だけ） | `docs/references/` |
-| 議事録・台帳・決定の型 | `docs/guide/project-ops-guide.md` |
+| この案件だけの決まり | `PROJECT.md` |
+| 議事録・台帳・決定の型、依頼ごとの手順 | `docs/guide/project-ops-guide.md` |
 | テーブル定義・指標の定義の型（分析案件だけ） | `docs/guide/data-definition-guide.md` |
+| 推奨 skill と入れ方 | `docs/guide/setup-guide.md` |
 | LLM 用全体索引 | `llms.txt` |
 
-運用ルールの詳細は [AGENTS.md](../../AGENTS.md) を参照。
+運用ルールは [AGENTS.md](../../AGENTS.md)（共通）と [PROJECT.md](../../PROJECT.md)（案件固有）を参照。
