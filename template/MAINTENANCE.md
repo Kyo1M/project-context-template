@@ -37,6 +37,7 @@
 | 1 章の区分の表 | `template/common-files.txt`／`docs/guide/setup-guide.md` 2 章の消すファイル | 共通ファイル・テンプレート本体だけのファイルを増減したとき |
 | `docs/guide/setup-guide.md` 1 章・2 章・4 章 | `README.md`「採用手順」「必要なもの」 | 聞く項目・手順・消すファイル・skill を変えたとき |
 | `README.md`「日常運用フロー」 | `docs/guide/setup-guide.md` 5 章「日常の頼み方」 | 頼み方・出るものを変えたとき |
+| 8 章（`PROJECT.md` と共通ファイルの使い分け） | `PROJECT.md` の冒頭 | 勧める書き先を変えたとき |
 
 ## 3. 版の出し方
 
