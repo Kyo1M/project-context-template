@@ -22,6 +22,8 @@ jobs:
         run: template/check-version.sh
       - name: Test sync-downstream.sh
         run: template/test-sync.sh
+      - name: Test check scripts
+        run: template/test-checks.sh
 
   tag:
     name: tag version
@@ -31,11 +33,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check version   # 版を上げずに共通ファイルを変えたマージに気付くため
+        run: template/check-version.sh
       - name: Tag the version if it is new
         run: |
-          . template/version.sh
           version="$(cat .template-version)"
-          is_version "$version" || { echo "invalid version: $version"; exit 1; }
           found="$(git ls-remote --tags origin "refs/tags/v${version}")"
           if [ -n "$found" ]; then
             echo "v${version} already exists"

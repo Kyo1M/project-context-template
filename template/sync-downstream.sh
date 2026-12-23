@@ -7,7 +7,9 @@
 # ネットワークは使わないので、先にテンプレートのクローンで git pull を行う。
 # 終了コード: 0 衝突なし / 1 衝突あり / 2 前提を満たさない・実行の失敗
 # macOS の bash 3.2 で動く。テストは template/test-sync.sh（環境変数 TEMPLATE_ROOT で仮のテンプレートを渡す）。
-set -euo pipefail
+set -Eeuo pipefail
+# 想定していない失敗を、衝突（1）と取り違えないように 2 で終える
+trap 'echo "エラー: 実行に失敗しました（${BASH_SOURCE[0]##*/}:${LINENO}）" >&2; exit 2' ERR
 
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/version.sh"
@@ -26,7 +28,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --dry-run) dry_run=1 ;;
-    --to) [[ $# -ge 2 ]] || die '--to に版を指定してください'; to="$2"; shift ;;
+    --to) [[ $# -ge 2 && -n "$2" ]] || die '--to に版を指定してください'; to="$2"; shift ;;
     -*) die "分からない引数です: $1" ;;
     *) [[ -z "$down_arg" ]] || die '下流のパスは 1 つだけ指定してください'; down_arg="$1" ;;
   esac
@@ -40,8 +42,9 @@ template="$(cd "${TEMPLATE_ROOT:-$here/..}" && pwd -P)" || die 'テンプレー�
 down="$(cd "$down_arg" 2>/dev/null && pwd -P)" || die "下流のフォルダがありません: ${down_arg}"
 top="$(git -C "$down" rev-parse --show-toplevel 2>/dev/null)" || die "下流が git リポジトリではありません: ${down}"
 [[ "$(cd "$top" && pwd -P)" == "$down" ]] || die "下流はリポジトリのルートを指定してください: ${top}"
-dirty="$(git -C "$down" status --porcelain)" || die '下流の git status に失敗しました'
+dirty="$(git -C "$down" status --porcelain --untracked-files=all)" || die '下流の git status に失敗しました'
 [[ -z "$dirty" ]] || die '下流に未コミットの変更があります。commit するか退避してから実行してください'
+[[ ! -L "$down/.template-version" ]] || die '下流の .template-version がシンボリックリンクです。通常のファイルにしてください'
 [[ -f "$down/.template-version" ]] || die '下流に .template-version がありません。template/MAINTENANCE.md 5 章「最初の合わせ込み」を行ってください'
 base="$(cat "$down/.template-version")"
 is_version "$base" || die "下流の .template-version が版の形（YYYY.MM.DD か YYYY.MM.DD.n の 1 行）ではありません: ${base}"
@@ -60,7 +63,7 @@ if [[ "$(version_key "$to")" < "$(version_key "$base")" ]]; then
 fi
 
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+trap 'rm -rf "${tmp:?}"' EXIT
 mkdir "$tmp/base" "$tmp/new" "$tmp/out"
 
 in_version() { git -C "$template" cat-file -e "v$1:$2" 2>/dev/null; }
@@ -70,7 +73,24 @@ extract() {
   git -C "$template" show "v$1:$2" > "$3/$2" || die "v$1 の $2 を読めませんでした"
 }
 common_list() {
-  git -C "$template" show "v$1:template/common-files.txt" | sed '/^[[:space:]]*$/d'
+  git -C "$template" show "v$1:template/common-files.txt" | awk 'NF'   # 空行を除き、末尾の改行を補う
+}
+# 触れないファイルなら、その理由を出す（リンクの先はリポジトリの外かもしれず、追跡していないファイルは git で戻せないため）
+untouchable() { # $1: パス
+  local p="$1"
+  while [[ "$p" != . ]]; do
+    if [[ -L "$down/$p" ]]; then
+      echo "${p} がシンボリックリンク"
+      return
+    fi
+    p="$(dirname "$p")"
+  done
+  [[ -e "$down/$1" ]] || return 0
+  if [[ ! -f "$down/$1" ]]; then
+    echo '通常のファイルではない'
+  elif [[ -z "$(git -C "$down" ls-files -- "$1")" ]]; then
+    echo 'git で追跡していない'
+  fi
 }
 # $1: パス。基準と、取り込む前の下流の差分を出す
 show_local_change() {
@@ -90,7 +110,10 @@ common_list "$to" > "$tmp/new-list" || die "v${to} に template/common-files.txt
 if [[ "$base" == "$to" ]]; then
   while IFS= read -r path; do
     extract "$base" "$path" "$tmp/base"
-    if [[ ! -f "$down/$path" ]]; then
+    why="$(untouchable "$path")"
+    if [[ -n "$why" ]]; then
+      echo "${path}（${why}）" >> "$tmp/local"
+    elif [[ ! -f "$down/$path" ]]; then
       echo "${path}（下流に無い）" >> "$tmp/local"
     elif ! cmp -s "$tmp/base/$path" "$down/$path"; then
       echo "$path" >> "$tmp/local"
@@ -120,8 +143,9 @@ while IFS= read -r path; do
   extract "$to" "$path" "$tmp/new"
   mine="$down/$path"
 
-  if [[ -L "$mine" || ( -e "$mine" && ! -f "$mine" ) ]]; then
-    report conflict "${path}（通常のファイルではないので触らない。手で合わせる）"
+  why="$(untouchable "$path")"
+  if [[ -n "$why" ]]; then
+    report conflict "${path}（${why}ので触らない。手で合わせる）"
     continue
   fi
   if [[ "$path" == CHANGELOG.md ]]; then
@@ -151,6 +175,10 @@ while IFS= read -r path; do
     continue
   fi
   show_local_change "$path" >> "$tmp/local-diff"
+  # テンプレートが変えていないなら、取り込むものは無い（下流の修正の一覧にだけ出す）
+  if cmp -s "$tmp/base/$path" "$tmp/new/$path"; then
+    continue
+  fi
   if [[ "$path" == scripts/package-lock.json ]]; then
     report conflict "${path}（触らない。scripts/package.json を合わせたあと、npm install --prefix scripts で作り直す）"
     continue
@@ -169,17 +197,7 @@ while IFS= read -r path; do
   fi
 done < "$tmp/new-list"
 
-# --- 下流への反映 ---
-if [[ "$dry_run" -eq 0 ]]; then
-  (cd "$tmp/out" && find . -type f) | sed 's|^\./||' > "$tmp/out-list"
-  while IFS= read -r path; do
-    mkdir -p "$(dirname "$down/$path")" && cp "$tmp/out/$path" "$down/$path" ||
-      die "${path} を書き込めませんでした。途中まで反映されているので、下流の git で戻してください"
-  done < "$tmp/out-list"
-  echo "$to" > "$down/.template-version" || die '.template-version を書き込めませんでした'
-fi
-
-# --- 報告 ---
+# --- 報告を作る（読み取りの失敗で途中まで反映されないように、反映より先に作る） ---
 # $1: 区分  $2: 見出し
 section() {
   local items
@@ -187,64 +205,111 @@ section() {
   [[ -z "$items" ]] || printf '## %s\n%s\n\n' "$2" "$items"
 }
 
-if [[ "$dry_run" -eq 1 ]]; then
-  echo "# 取り込みの報告（--dry-run。下流は書き換えていない）: v${base} → v${to}"
-else
-  echo "# 取り込みの報告: v${base} → v${to}"
-fi
-echo
-section overwritten '上書き（下流で直していないファイル）'
-section merged 'マージ（下流の修正を残して取り込んだファイル）'
-section added '追加（新しく共通になったファイル）'
-section deleted '下流で削除済み（復元しない）'
-
-removed="$(grep -vxF -f "$tmp/new-list" "$tmp/base-list" || true)"
-if [[ -n "$removed" ]]; then
-  echo '## テンプレートの共通ファイルから外れた（下流のファイルは消さない）'
-  printf '%s\n' "$removed" | sed 's/^/- /'
+make_report() {
+  if [[ "$dry_run" -eq 1 ]]; then
+    echo "# 取り込みの報告（--dry-run。下流は書き換えていない）: v${base} → v${to}"
+  else
+    echo "# 取り込みの報告: v${base} → v${to}"
+  fi
   echo
-fi
+  section overwritten '上書き（下流で直していないファイル）'
+  section merged 'マージ（下流の修正を残して取り込んだファイル）'
+  section added '追加（新しく共通になったファイル）'
+  section deleted '下流で削除済み（復元しない）'
 
-if in_version "$to" .gitignore; then
-  extract "$to" .gitignore "$tmp/new"
-  touch "$tmp/empty"
-  mine="$down/.gitignore"
-  [[ -f "$mine" ]] || mine="$tmp/empty"
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    case "$line" in ''|'#'*) continue ;; esac
-    grep -qxF -- "$line" "$mine" || echo "- \`${line}\`" >> "$tmp/ignore"
-  done < "$tmp/new/.gitignore"
-  if [[ -s "$tmp/ignore" ]]; then
-    echo '## 下流の .gitignore に無い行（要るものを手で追加する）'
-    cat "$tmp/ignore"
+  removed="$(grep -vxF -f "$tmp/new-list" "$tmp/base-list" || true)"
+  if [[ -n "$removed" ]]; then
+    echo '## テンプレートの共通ファイルから外れた（下流のファイルは消さない）'
+    while IFS= read -r path; do
+      note=''
+      if [[ -z "$(untouchable "$path")" && -f "$down/$path" ]]; then
+        extract "$base" "$path" "$tmp/base"
+        if ! cmp -s "$tmp/base/$path" "$down/$path"; then
+          note='（下流の修正あり。改名なら、新しいファイルへ手で移す）'
+          show_local_change "$path" >> "$tmp/local-diff"
+        fi
+      fi
+      echo "- ${path}${note}"
+    done <<<"$removed"
     echo
   fi
-fi
 
-if [[ -s "$tmp/local-diff" ]]; then
-  echo '## 下流の修正（案件に関係なく使えるものは、テンプレートへ戻す）'
-  echo
-  cat "$tmp/local-diff"
-fi
-
-if [[ -f "$tmp/new/CHANGELOG.md" ]]; then
-  echo "## v${base} より新しい CHANGELOG.md の節"
-  echo
-  show=0
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    if [[ "$line" == '## '* ]]; then
-      v="${line#\#\# }"
-      v="${v%% *}"
-      show=0
-      if is_version "$v" && [[ "$(version_key "$v")" > "$(version_key "$base")" ]]; then show=1; fi
+  if in_version "$to" .gitignore; then
+    extract "$to" .gitignore "$tmp/new"
+    touch "$tmp/empty"
+    mine="$down/.gitignore"
+    [[ -f "$mine" ]] || mine="$tmp/empty"
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      case "$line" in ''|'#'*) continue ;; esac
+      grep -qxF -- "$line" "$mine" || echo "- \`${line}\`" >> "$tmp/ignore"
+    done < "$tmp/new/.gitignore"
+    if [[ -s "$tmp/ignore" ]]; then
+      echo '## 下流の .gitignore に無い行（要るものを手で追加する）'
+      cat "$tmp/ignore"
+      echo
     fi
-    [[ "$show" -eq 0 ]] || printf '%s\n' "$line"
-  done < "$tmp/new/CHANGELOG.md"
-  echo
+  fi
+
+  if [[ -s "$tmp/local-diff" ]]; then
+    echo '## 下流の修正（案件に関係なく使えるものは、テンプレートへ戻す）'
+    echo
+    cat "$tmp/local-diff"
+  fi
+
+  if [[ -f "$tmp/new/CHANGELOG.md" ]]; then
+    echo "## v${base} より新しい CHANGELOG.md の節"
+    echo
+    show=0
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      if [[ "$line" == '## '* ]]; then
+        v="${line#\#\# }"
+        v="${v%% *}"
+        show=0
+        if is_version "$v" && [[ "$(version_key "$v")" > "$(version_key "$base")" ]]; then show=1; fi
+      fi
+      [[ "$show" -eq 0 ]] || printf '%s\n' "$line"
+    done < "$tmp/new/CHANGELOG.md"
+    echo
+  fi
+
+  if grep -q '^conflict' "$tmp/report"; then
+    conflicts=1
+    section conflict '衝突（解消してから commit する）'
+  else
+    echo '衝突はありません'
+  fi
+}
+conflicts=0
+make_report > "$tmp/text"
+
+# --- 下流への反映（書き込めなければ、書いた分を元に戻す） ---
+put() { # $1: 書く中身のファイル  $2: パス
+  if [[ -f "$down/$2" ]]; then
+    mkdir -p "$(dirname "$tmp/backup/$2")"
+    cp "$down/$2" "$tmp/backup/$2" || return 1
+  fi
+  echo "$2" >> "$tmp/written"
+  mkdir -p "$(dirname "$down/$2")" && cp "$1" "$down/$2"
+}
+roll_back() {
+  local path
+  while IFS= read -r path; do
+    if [[ ! -f "$tmp/backup/$path" ]]; then
+      rm -f "${down:?}/${path:?}"   # 取り込みで新しく作ったファイル
+    elif ! cmp -s "$tmp/backup/$path" "$down/$path"; then
+      cp "$tmp/backup/$path" "$down/$path" || die "${path} を元に戻せませんでした。下流の git status を確認してください"
+    fi
+  done < "$tmp/written"
+}
+if [[ "$dry_run" -eq 0 ]]; then
+  : > "$tmp/written"
+  echo "$to" > "$tmp/version"
+  (cd "$tmp/out" && find . -type f) | sed 's|^\./||' > "$tmp/out-list"
+  while IFS= read -r path; do
+    put "$tmp/out/$path" "$path" || { roll_back; die "${path} を書き込めませんでした。下流は元に戻しました"; }
+  done < "$tmp/out-list"
+  put "$tmp/version" .template-version || { roll_back; die '.template-version を書き込めませんでした。下流は元に戻しました'; }
 fi
 
-if grep -q '^conflict' "$tmp/report"; then
-  section conflict '衝突（解消してから commit する）'
-  exit 1
-fi
-echo '衝突はありません'
+cat "$tmp/text"
+exit "$conflicts"

@@ -9,7 +9,7 @@
 ### 変更点
 
 - 案件固有の指示と、共通の決まりの読み替えを書く `PROJECT.md` を追加した。`AGENTS.md` と異なるときは `PROJECT.md` に従う
-- `AGENTS.md` を、毎回要る決まりと「依頼と読む先」の対応表だけにした。依頼ごとの手順は `docs/guide/project-ops-guide.md` 8 節に移した
+- `AGENTS.md` を、毎回要る決まりと「依頼と読む先」の対応表だけにした。決定の記録・振り返り・壁打ち・資料作成・トピックハブと `llms.txt` の更新の手順は `docs/guide/project-ops-guide.md` 8 節に移した
 - 初回セットアップの手順、推奨 skill と入れ方、案件用 README のひな形を `docs/guide/setup-guide.md` に移した。AI からはセットアップを尋ねず、「セットアップしたい」で始める
 - テンプレートの版を `.template-version` に記録し、変更点をこのファイルに書くようにした
 - 決まりを変えた
@@ -26,4 +26,5 @@
 - `.template-version` が無い案件は、取り込みのスクリプトを使えない。テンプレート本体の `template/MAINTENANCE.md` 5 章「最初の合わせ込み」を行う
 - `tasks/index.md` の凡例: 行を追記する人を「`meeting-minutes` skill と、AI か人（会議外で出たタスク。AI は行の案を見せて承認されたものだけ）」に直す
 - `llms.txt` の「運用ルール」: `PROJECT.md` と `docs/guide/setup-guide.md` の行を追加し、`AGENTS.md` の説明から「推奨ワークフロー」を外す
-- `README.md`: `AGENTS.md` の節の名前（「推奨ワークフロー」「推奨 skill 一覧」「プロジェクト固有の指示」など）を指している箇所を、移した先（`docs/guide/project-ops-guide.md` 8 節、`docs/guide/setup-guide.md` 4 章、`PROJECT.md`）に直す
+- `README.md`: `AGENTS.md` の節の名前（「推奨ワークフロー」「推奨 skill 一覧」「プロジェクト固有の指示」など）を指している箇所を、移した先（`AGENTS.md`「依頼と読む先」の表が指す節、`docs/guide/setup-guide.md` 4 章、`PROJECT.md`）に直す。Git の進め方と会議外のタスクの説明も、上の「決まりを変えた」に合わせる
+- 決まりの変更のうち、この案件では今までどおりにするものがあれば、`PROJECT.md` の「共通の決まりの読み替え」に書く

@@ -5,8 +5,8 @@ set -uo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 sync="$here/sync-downstream.sh"
-root="$(mktemp -d)"
-trap 'rm -rf "$root"' EXIT
+root="$(mktemp -d)" && [[ -d "$root" ]] || { echo '一時フォルダを作れませんでした' >&2; exit 2; }
+trap 'rm -rf "${root:?}"' EXIT
 
 # 実行する人の git の設定に左右されないようにする
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
@@ -52,10 +52,10 @@ D='' out='' rc=0 failed=0 passed=0 name=''
 new_down() { # $1: 場合の名前  $2: 作った時点の版（既定 2026.01.01）
   name="$1"
   D="$root/down"
-  rm -rf "$D"
+  rm -rf "${root:?}/down"
   mkdir "$D"
   git -C "$T" archive "v${2:-2026.01.01}" | tar -x -C "$D"
-  rm -rf "$D/template"
+  rm -rf "${root:?}/down/template"
   echo 'README case' > "$D/README.md"
   git init -q -b main "$D"
   save
@@ -195,6 +195,54 @@ want_rc 1; want_in 衝突 docs/guide.md; want_file README.md 'README case'
 new_down 'リポジトリの中のフォルダを指定した'
 D="$D/docs"; run; D="$root/down"
 want_rc 2; want_clean
+
+new_down '一覧から外れたファイルを下流が直している'
+echo 'old local' > "$D/docs/old.md"; save; run
+want_rc 0; want_in テンプレートの共通ファイルから外れた 'docs/old.md（下流の修正あり'; want_out '+old local'; want_file docs/old.md 'old local'
+
+new_down 'テンプレートが変えていないファイルを下流が直した'
+echo '{"v":"mine"}' > "$D/scripts/package-lock.json"; echo 'guide local' > "$D/docs/guide.md"; save; run --to 2026.01.01.2
+want_rc 0; want_no_out '## マージ'; want_no_out '## 衝突'; want_out '+guide local'
+want_file scripts/package-lock.json '{"v":"mine"}'; want_file docs/guide.md 'guide local'
+
+new_down '途中のフォルダがシンボリックリンク'
+mv "$D/docs" "$root/outside-$$"; ln -s "$root/outside-$$" "$D/docs"; save; run
+want_rc 1; want_in 衝突 'docs/guide.md（docs がシンボリックリンク'
+if [[ "$(cat "$root/outside-$$/guide.md")" == 'guide 1' ]]; then ok; else ng 'リポジトリの外のファイルが書き換わった'; fi
+
+new_down '.template-version がシンボリックリンク'
+mv "$D/.template-version" "$D/ver"; ln -s ver "$D/.template-version"; save; run
+want_rc 2; want_clean
+
+new_down 'git で追跡していないファイルがある'
+git -C "$D" rm -q --cached CHANGELOG.md; echo CHANGELOG.md >> "$D/.gitignore"; echo mine > "$D/CHANGELOG.md"; save; run
+want_rc 1; want_in 衝突 'CHANGELOG.md（git で追跡していない'; want_file CHANGELOG.md mine
+
+new_down '未追跡のファイルを表示しない設定'
+git -C "$D" config status.showUntrackedFiles no; echo mine > "$D/docs/added.md"; run
+want_rc 2; want_file docs/added.md mine
+
+new_down '--to が空'
+run --to ''
+want_rc 2; want_clean
+
+if [[ "$(id -u)" -ne 0 ]]; then   # root は書き込み不可のファイルにも書けるので省く
+  new_down '途中で書き込めなければ元に戻す'
+  chmod 444 "$D/docs/guide.md"; run
+  want_rc 2; want_clean; want_out '元に戻しました'
+
+  new_down '.template-version に書き込めなければ元に戻す'
+  chmod 444 "$D/.template-version"; run
+  want_rc 2; want_clean
+fi
+
+# 一覧の末尾に改行が無い版（最後の行のファイルも取り込む）
+printf '%s\n%s' "$(cat "$T/template/common-files.txt")" docs/last.md > "$T/template/common-files.txt"
+echo last > "$T/docs/last.md"
+commit_version 2026.01.02
+new_down '一覧の末尾に改行が無い'
+run
+want_rc 0; want_in 追加 docs/last.md; want_file docs/last.md last
 
 echo "通過 ${passed} 件、失敗 ${failed} 件"
 [[ "$failed" -eq 0 ]]
