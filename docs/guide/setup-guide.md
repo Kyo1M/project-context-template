@@ -33,12 +33,14 @@ summary: テンプレートから作ったリポジトリの初回セットア�
 | 進行（現状・課題・体制・スケジュール） | `docs/wiki/index.md`「進行」表 |
 | 定例（曜日・参加者）、議事録を作る人 | `docs/wiki/index.md`「進行」表 |
 | タスクのツール（任意。既定は `なし（台帳のみ）`） | `docs/wiki/index.md`「進行」表 |
-| 案件固有の指示（実数値を議事録・wiki に置いてよい範囲、共通の決まりの読み替え、呼び方。無ければ空欄でよい） | `PROJECT.md` |
+| 案件固有の指示（実数値を議事録・wiki に置いてよい範囲、共通の決まりの読み替え、呼び方。無ければ「なし」と書く） | `PROJECT.md` |
 | 初期トピック（任意） | `docs/wiki/topics/<slug>.md` |
 
 聞き取れなかった項目は空欄のまま残し、`docs/wiki/index.md` の「未解決論点」に「〜を聞く」を 1 行置きます（「要確認」の空行を作らない）。任意の項目は、無ければ何も置きません。
 
 ## 2. AI が行う手順
+
+始める前に、手順 8 のプレースホルダの検索を行います。何も出なければセットアップ済みなので、手順は行わず、その旨を伝えます（案件が追記した `README.md` を上書きしないため）。
 
 1. **聞き取る。** 1 章の項目を聞く。
 2. **プレースホルダを置き換える。** `{{TODAY}}` は当日の `YYYY-MM-DD`。
@@ -49,11 +51,11 @@ summary: テンプレートから作ったリポジトリの初回セットア�
    | `llms.txt` | `{{PROJECT_NAME}}`・`{{PROJECT_SUMMARY}}` |
    | `tasks/index.md` | `{{TODAY}}` |
 
-3. **前提と進行を書く。** 聞き取った内容を `docs/wiki/index.md` の「前提」と「進行」表に書く。タスクのツールが `なし（台帳のみ）` 以外なら、`docs/guide/project-ops-guide.md` 7 節の書き換えも行う。
-4. **案件固有の指示を書く。** 聞き取った内容を `PROJECT.md` に書く。
+3. **前提と進行を書く。** 聞き取った内容を `docs/wiki/index.md` の「前提」と「進行」表に書く。タスクのツールが `なし（台帳のみ）` 以外なら、`docs/guide/project-ops-guide.md` 7 節の書き換えも行い、手順 5 で作る README のタスクの行も「状態は外部ツールで直す」に合わせる。
+4. **案件固有の指示を書く。** `PROJECT.md` の各節の（ ）の説明を、聞き取った内容に置き換える。聞いて無かった節は「なし」と書く（説明や例を残すと、案件の決まりと読み違えるため）。
 5. **README を差し替える。** `README.md` を、5 章のひな形から作った案件用の版に置き換える。
 6. **テンプレート本体だけのファイルを消す。** `template/` と `LICENSE` を消す。
-7. **初期トピックハブを作る。** 指定があれば、`docs/guide/project-ops-guide.md` 8-5 の型で `docs/wiki/topics/<slug>.md` を作る（各節の中身は空のままでよい）。
+7. **初期トピックハブを作る。** 指定があれば、`docs/guide/project-ops-guide.md` 8-5 の型で `docs/wiki/topics/<slug>.md` を作り、同じ節の手順 4 のとおり `llms.txt` と wiki に 1 行ずつ載せる。各節は見出しだけにし、型にある例のリンクの行は消す。
 8. **確認する。** 次の 2 つを行い、問題があれば直してから次へ進む。
    - プレースホルダが残っていないこと（何も出なければよい）
      ```bash
@@ -67,12 +69,19 @@ summary: テンプレートから作ったリポジトリの初回セットア�
 9. **初回コミットをする。** `main` 上で行ってよい。
    ```bash
    git add -A
+   git status
+   git diff --cached
+   ```
+   生データ・外に出せない数値・関係のないファイルが混ざっていないことを確認してから commit する。
+   ```bash
    git commit -m "Initialize project context for <プロジェクト名>"
    ```
    push は、ユーザーに確認してから `git push` で行う。
 10. **最初の議事録の作り方を案内する。**
 
     > セットアップ完了です。最初の議事録は、会議の録音から作った文字起こし（`docs/minutes/_drafts/yyyymmdd_<topic>-transcript.txt`）と会議中の議事メモ（`docs/minutes/_drafts/yyyymmdd_<topic>-memo.md`）を置いて「議事録化して」と頼むと作れます。普段の頼み方は `README.md` と AGENTS.md の「依頼と読む先」の表、型と手順は `docs/guide/project-ops-guide.md` を参照してください。分析案件なら、使うテーブルの定義を `table-definition` skill、指標の計算方法を `metric-definition` skill で整理すると、集計の前提（粒度・キー・注意点、式・分子と分母・束ね方）が YAML と wiki に残ります（型は `docs/guide/data-definition-guide.md`）。
+    >
+    > GitHub の Settings では、main の保護（`lint` が通ることをマージの条件にする）と、「Automatically delete head branches」（マージしたブランチの自動削除）を設定しておくと便利です（任意）。
 
 ## 3. 手で行う場合
 
