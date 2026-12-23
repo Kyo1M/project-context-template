@@ -182,5 +182,6 @@ AI（Claude Code 等）がこのリポジトリでファイルを作成・編集
 | 「llms.txt を更新して」 | （無し） | 運用ガイド 8-6 |
 | 「テーブル定義を整理したい」「指標の定義を整理したい」 | `table-definition`、`metric-definition` | データ定義のガイド 1 章と 2 章・3 章。置き場が無ければ 4 章も読む |
 | 「セットアップしたい」 | （無し） | `docs/guide/setup-guide.md` |
+| 「テンプレートの更新を取り込みたい」 | （無し） | テンプレートのクローンの `template/MAINTENANCE.md` 4 章（クローンの場所が分からなければ聞く） |
 
 skill が無い環境でも、「読む先」の節の型と手順に従えば同じ形で作れます。skill の出どころと入れ方は `docs/guide/setup-guide.md` 4 章にあります。

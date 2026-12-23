@@ -14,6 +14,7 @@
 - タスクの一覧と状態を `tasks/index.md` の 1 か所で確認できる
 - AI が索引（`llms.txt`・wiki・トピックハブ）から関連ファイルをたどるので、「これまでの経緯」「いまの決定」「未解決論点」を毎回説明し直さずに聞ける
 - 過去の議論の振り返りと、AI との壁打ちによる今後の方針の検討を、同じリポジトリの中で続けられる
+- テンプレートを更新したら、始まっている案件にも、案件で直した箇所を残したまま取り込める
 - 案件ごとに同じ構造のリポジトリをすぐ作れるので、案件をまたいでも置き場に迷わない
 
 ---
@@ -44,7 +45,7 @@ AI は `docs/guide/setup-guide.md` の手順に従って:
 
 1. プロジェクト名・概要・ステークホルダー・前提・進行・定例・案件固有の指示・初期トピックを聞き取る
 2. `docs/wiki/index.md` / `llms.txt` / `tasks/index.md` のプレースホルダを置換し、聞き取った内容を wiki と `PROJECT.md` に書く
-3. この `README.md` を案件用の版に差し替え、テンプレート本体だけのファイル（`template/`・`LICENSE`）を消す
+3. この `README.md` を案件用の版に差し替え、テンプレート本体だけのファイル（`template/`・`LICENSE`・`.github/workflows/template.yml`）を消す
 4. 初期トピックハブを作成（指定があれば）
 5. プレースホルダの残りと `scripts/` の lint を確認
 6. 初回コミットをし、push の前に確認する
@@ -90,7 +91,9 @@ llms.txt            LLM 向け全体索引
 AGENTS.md           AI 向けの共通の運用ルール（毎回要る決まりと、依頼と読む先の対応表）
 PROJECT.md          案件固有の指示と、共通の決まりの読み替え
 CLAUDE.md           AGENTS.md と PROJECT.md を読み込む短いファイル
-template/           テンプレート本体の保守ガイド（セットアップで消す）
+CHANGELOG.md        テンプレートの版ごとの変更点
+.template-version   テンプレートの版
+template/           テンプレート本体の保守ガイドと、更新を取り込むスクリプト（セットアップで消す）
 ```
 
 「どこに何を書くか」の表は `AGENTS.md` の「ディレクトリの選び方」参照。
@@ -172,9 +175,9 @@ PR で frontmatter lint が落ちた場合は frontmatter かファイル名を�
 
 ---
 
-## テンプレート本体を直す
+## テンプレートの更新を案件に取り込む・本体を直す
 
-直す順番と、同じ内容を置いている場所の表は [template/MAINTENANCE.md](./template/MAINTENANCE.md) にある。
+版ごとの変更点は [CHANGELOG.md](./CHANGELOG.md) にある。テンプレートのクローンで `git pull --tags` をしてから `template/sync-downstream.sh <案件のリポジトリのパス> --dry-run` を実行すると、取り込まれる内容を書き換えずに確認できる。取り込みの手順、直す順番、版の出し方は [template/MAINTENANCE.md](./template/MAINTENANCE.md) にある。
 
 ---
 
