@@ -1,0 +1,12 @@
+AGENTS.md
+CLAUDE.md
+CHANGELOG.md
+docs/guide/project-ops-guide.md
+docs/guide/data-definition-guide.md
+docs/guide/setup-guide.md
+scripts/lint-frontmatter.ts
+scripts/package.json
+scripts/package-lock.json
+scripts/tsconfig.json
+scripts/.gitignore
+.github/workflows/lint.yml
