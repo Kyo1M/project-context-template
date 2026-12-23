@@ -1,5 +1,6 @@
 # CLAUDE.md
 
-このプロジェクトの運用ルールはすべて AGENTS.md にまとめています（ディレクトリ構造、命名規約、frontmatter スキーマ、推奨ワークフロー、推奨 skill 一覧）。
+運用ルールは AGENTS.md（共通）と PROJECT.md（案件固有）にあります。
 
 @AGENTS.md
+@PROJECT.md

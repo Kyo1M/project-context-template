@@ -7,9 +7,11 @@
 
 ## 運用ルール
 
-- [AGENTS.md](./AGENTS.md): このリポジトリの AI 向けの運用ルール。ディレクトリ構造、命名規約、frontmatter スキーマ、Git 運用、推奨ワークフローを定義
-- [docs/guide/project-ops-guide.md](./docs/guide/project-ops-guide.md): 運用ガイド。議事録・ネクストアクション表・タスク台帳・タスクファイル・決定ファイル・wiki 差分の型の正本と、タスクの管理方法
+- [AGENTS.md](./AGENTS.md): どの案件にも共通の AI 向けの運用ルール。ディレクトリの選び方、命名規約、frontmatter スキーマ、データの扱い、Git 運用、依頼と読む先の対応表
+- [PROJECT.md](./PROJECT.md): この案件だけの指示と、共通の決まりの読み替え。AGENTS.md と異なるときはこちらに従う
+- [docs/guide/project-ops-guide.md](./docs/guide/project-ops-guide.md): 運用ガイド。議事録・ネクストアクション表・タスク台帳・タスクファイル・決定ファイル・wiki 差分の型の正本と、タスクの管理方法、依頼ごとの手順（決定の記録・振り返り・壁打ち・資料作成・トピックハブと llms.txt の更新）
 - [docs/guide/data-definition-guide.md](./docs/guide/data-definition-guide.md): データ定義のガイド。分析案件で使うテーブル定義（`docs/tables/`）と指標の定義（`docs/metrics/`）の YAML の型の正本と、作る流れ・初めて使うときに追加するもの
+- [docs/guide/setup-guide.md](./docs/guide/setup-guide.md): セットアップガイド。初回セットアップの手順と、推奨 skill の出どころ・入れ方
 - [README.md](./README.md): 人間向けの利用ガイド
 
 ## Wiki

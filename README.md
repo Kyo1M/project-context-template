@@ -22,7 +22,7 @@
 
 - `AGENTS.md` を読む AI コーディングエージェント（Claude Code・Codex など）
 - lint を動かす場合は Node.js 20 以上
-- 推奨 skill（任意）: `meeting-minutes` ほか（分析案件なら `table-definition`・`metric-definition` も）。無くても `AGENTS.md` と、そこが指すガイドの型だけで運用できる。一覧・出どころ・導入手順は `AGENTS.md` の「推奨 skill 一覧」
+- 推奨 skill（任意）: `meeting-minutes` ほか（分析案件なら `table-definition`・`metric-definition` も）。無くても `AGENTS.md` と、そこが指すガイドの型だけで運用できる。一覧・出どころ・導入手順は `docs/guide/setup-guide.md` 4 章
 
 ---
 
@@ -40,26 +40,16 @@ clone したディレクトリで **Claude Code（または好みの AI コー�
 
 > 「セットアップしたい」
 
-AI は `AGENTS.md` の「プロジェクト初期セットアップフロー」セクションに従って:
+AI は `docs/guide/setup-guide.md` の手順に従って:
 
-1. プロジェクト名・概要・ステークホルダー・前提・進行・定例・初期トピックを順番に聞き取る
-2. `AGENTS.md` / `README.md` / `docs/wiki/index.md` / `llms.txt` / `tasks/index.md` / `docs/guide/` の 2 本のガイドのプレースホルダを置換
-3. 初期トピックハブを作成（指定があれば）
-4. `scripts/` の lint を実行して整合性を確認
-5. セットアップ用セクションの削除を提案
-6. 初回コミット + push を提案
+1. プロジェクト名・概要・ステークホルダー・前提・進行・定例・案件固有の指示・初期トピックを聞き取る
+2. `docs/wiki/index.md` / `llms.txt` / `tasks/index.md` のプレースホルダを置換し、聞き取った内容を wiki と `PROJECT.md` に書く
+3. この `README.md` を案件用の版に差し替え、テンプレート本体だけのファイル（`template/`・`LICENSE`）を消す
+4. 初期トピックハブを作成（指定があれば）
+5. プレースホルダの残りと `scripts/` の lint を確認
+6. 初回コミットをし、push の前に確認する
 
-`AGENTS.md` を読み込めるエージェントなら、このフローを自動で実行できる（Claude Code / Cursor / Aider / Codex 等）。
-
-#### 手動セットアップ（AI を使わない場合）
-
-`{{` で始まるプレースホルダを grep で検出し、各値を置換する:
-
-```bash
-grep -r "{{" --include="*.md" --include="*.txt" --include="*.html" .
-```
-
-詳細は `AGENTS.md` の「プロジェクト初期セットアップフロー > 手動セットアップ」を参照。
+`AGENTS.md` を読み込めるエージェント（Claude Code / Cursor / Aider / Codex 等）なら、「セットアップしたい」と伝えるだけでこの手順に入る。AI を使わずに手で行う場合は、`docs/guide/setup-guide.md` 3 章を参照。
 
 ### 3. リポジトリ Settings（任意）
 
@@ -69,7 +59,7 @@ grep -r "{{" --include="*.md" --include="*.txt" --include="*.html" .
 
 ### 4. 運用開始
 
-最初の議事録は、会議を録音して作った文字起こし（`docs/minutes/_drafts/yyyymmdd_<topic>-transcript.txt`）と、会議中の議事メモ（`docs/minutes/_drafts/yyyymmdd_<topic>-memo.md`）を置いて始めるのがおすすめ。録音できない会議はメモだけでもよい。普段の運用は `AGENTS.md` の「推奨ワークフロー」と、型の正本 `docs/guide/project-ops-guide.md` を参照。
+最初の議事録は、会議を録音して作った文字起こし（`docs/minutes/_drafts/yyyymmdd_<topic>-transcript.txt`）と、会議中の議事メモ（`docs/minutes/_drafts/yyyymmdd_<topic>-memo.md`）を置いて始めるのがおすすめ。録音できない会議はメモだけでもよい。普段の頼み方は下の「日常運用フロー」、依頼ごとに AI が読む場所は `AGENTS.md` の「依頼と読む先」、型と手順の正本は `docs/guide/project-ops-guide.md` を参照。
 
 ---
 
@@ -84,8 +74,9 @@ docs/
 │   ├── index.md    プロジェクトの「いま」（目的・前提・進行・主な決定・未解決論点）と歩き方
 │   └── topics/     トピック別の索引（トピックハブ）
 ├── guide/
-│   ├── project-ops-guide.md  運用ガイド（議事録・タスク台帳・決定・wiki の型の正本）
-│   └── data-definition-guide.md  データ定義のガイド（テーブル定義・指標の定義の型の正本。分析案件だけ）
+│   ├── project-ops-guide.md  運用ガイド（議事録・タスク台帳・決定・wiki の型と、依頼ごとの手順の正本）
+│   ├── data-definition-guide.md  データ定義のガイド（テーブル定義・指標の定義の型の正本。分析案件だけ）
+│   └── setup-guide.md  セットアップガイド（初回の手順、推奨 skill と入れ方、案件用 README のひな形）
 ├── tables/         テーブル定義（1 論理テーブル 1 YAML。分析案件で初めて使うときに作る）
 ├── metrics/        指標の定義（1 指標 1 YAML。同上）
 ├── deliverables/   クライアント説明資料（スライドの pptx、レポート・ダッシュボードの HTML）
@@ -94,12 +85,15 @@ docs/
 tasks/
 ├── index.md        タスク台帳（タスクの一覧と状態の正本）
 └── yyyymmdd_<slug>.md  分量のある要件・仕様（台帳の 1 行に収まらないものだけ）
+scripts/            frontmatter の lint
 llms.txt            LLM 向け全体索引
-AGENTS.md           AI 向けの運用ルール（要点とガイドへの参照）
-CLAUDE.md           AGENTS.md を参照する短いリダイレクト
+AGENTS.md           AI 向けの共通の運用ルール（毎回要る決まりと、依頼と読む先の対応表）
+PROJECT.md          案件固有の指示と、共通の決まりの読み替え
+CLAUDE.md           AGENTS.md と PROJECT.md を読み込む短いファイル
+template/           テンプレート本体の保守ガイド（セットアップで消す）
 ```
 
-詳細と「どこに何を書くか」の表（ディレクトリの選び方）は `AGENTS.md` 参照。
+「どこに何を書くか」の表は `AGENTS.md` の「ディレクトリの選び方」参照。
 
 ---
 
@@ -119,7 +113,7 @@ yyyymmdd_<kebab-case-slug>.{md,html}
 
 ## frontmatter 規約（早見表）
 
-すべての MD / HTML ファイルは先頭に以下の YAML を置く:
+`docs/` と `tasks/` の MD / HTML ファイルは先頭に以下の YAML を置く:
 
 ```yaml
 ---
@@ -146,16 +140,16 @@ HTML はファイル先頭に同じ内容を HTML コメント (`<!-- --- ... --
 | 会議後 | 録音の文字起こしを `docs/minutes/_drafts/yyyymmdd_<topic>-transcript.txt` として置き、Claude に「議事録化して」と依頼（`meeting-minutes` skill）→ `minutes/` に議事録、`tasks/index.md` に追記（会議で報告された着手・完了も反映）、重い決定だけ `decisions/` の案、`llms.txt` への追記、wiki の差分案 |
 | タスクを整理・分解したい時 | Claude に「T-n を整理したい」と依頼 → 壁打ちで `tasks/yyyymmdd_<slug>.md` に要件・やること・完了条件、台帳の「詳細」列にリンク |
 | タスクに着手した・終えた時 | `tasks/index.md` の状態を直す（完了は完了日を書いて完了節へ） |
-| 会議外でタスクが出た時 | `tasks/index.md` の進行中節に 1 行追記する（出典 `チャット`／`壁打ち`＋日付） |
+| 会議外でタスクが出た時 | Claude に「タスクに追加して」と依頼 → AI が見せる行の案を承認すると、`tasks/index.md` の進行中節に入る（自分で 1 行追記してもよい。出典は `チャット`／`壁打ち`＋日付） |
 | 分析で使うテーブル・指標の定義を残したい時 | Claude に「テーブル定義を整理したい」「指標の定義を整理したい」と依頼（`table-definition`・`metric-definition` skill）→ `docs/tables/`・`docs/metrics/` に 1 テーブル・1 指標 1 YAML、wiki の「データ」表・「用語」表に 1 行。型は `docs/guide/data-definition-guide.md` |
-| 前提・定義・対象範囲・体制を変える決定をした時 | Claude に「ADR 化して」と依頼 → `decisions/` にファイル生成、wiki「主な決定」表に 1 行 |
+| 前提・定義・対象範囲・体制を変える決定をした時 | Claude に「ADR にして」と依頼 → `decisions/` にファイル生成、wiki「主な決定」表に 1 行 |
 | 過去を振り返りたい時 | Claude に「`<topic>` の経緯を振り返って」と依頼 |
 | 方針を考えたい時 | Claude に「`<topic>` を壁打ちしたい」と依頼 → `explorations/` に md か HTML で保存 |
 | クライアント資料を作りたい時 | Claude に「`<topic>` のスライド作って」と依頼 → 構成 md を固めてから `deliverables/` に pptx を組む |
 
 #### Git ワークフロー
 
-`main` 直接ではなくブランチで作業する。AI に何かを依頼すると、自動でブランチを切り（`<type>/<yyyymmdd>-<slug>` 形式）、コミットメッセージ案を提示 → ユーザー確認 → commit + push の流れで進める。詳細は `AGENTS.md` の「Git 運用ルール」セクション参照。
+`main` 直接ではなくブランチで作業する。AI に何かを依頼すると、ブランチを切り（`<type>/<yyyymmdd>-<slug>` 形式）、差分を確認して commit し、最初の push の前に 1 回だけ確認してから PR を作る。マージは依頼してから行う。詳細は `AGENTS.md` の「Git 運用ルール」セクション参照。
 
 ---
 
@@ -170,10 +164,17 @@ PR で frontmatter lint が落ちた場合は frontmatter かファイル名を�
 
 ## カスタマイズ
 
+- **案件固有の指示**: 実数値を置いてよい範囲、呼び方、共通の決まりの読み替え（Git 運用・ファイルの置き場など）は `PROJECT.md` に書く。`AGENTS.md` と異なるときは `PROJECT.md` に従う
 - **タスク管理**: 一覧と状態は `tasks/index.md`（台帳）に、分量のある要件は `tasks/yyyymmdd_<slug>.md` に置く。管理方法は `docs/guide/project-ops-guide.md` 3 節
 - **外部のタスク管理ツールにつなぐ**: 既定では連携しない。GitHub Issue・Linear などで管理したい案件は、運用ガイド 7 節の 4 か所（wiki「タスクのツール」行・台帳と議事録の `登録先` 列・タスク登録の下書き）を書き換える。状態の正本は外部ツールになり、台帳は議事録作成時にその状態を写す
 - **新規 skill 追加**: プロジェクト固有の skill は Claude Code なら `.claude/skills/<name>/`、Codex なら `.agents/skills/<name>/` に配置（両方で使うなら実体を片方に置き、もう片方は symlink）
-- **`record-decision` / `retrospect-topic` の skill 化**: AGENTS.md の手順が固まり、複数プロジェクトで使い回したくなったら skill に切り出す
+- **`record-decision` / `retrospect-topic` の skill 化**: 運用ガイド 8 節の手順が固まり、複数プロジェクトで使い回したくなったら skill に切り出す
+
+---
+
+## テンプレート本体を直す
+
+直す順番と、同じ内容を置いている場所の表は [template/MAINTENANCE.md](./template/MAINTENANCE.md) にある。
 
 ---
 
